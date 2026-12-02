@@ -1,0 +1,110 @@
+# Organize 1.0.0
+
+تطبيق تنظيم الوقت من مجموعة Studio. شاشة واحدة هي التقويم، وكل مهمة شريط يمتلئ كلما أنجزت مهامه الفرعية.
+
+## 1. الرفع على GitHub
+
+1. أنشئ مستودعًا عامًا باسم `Organize` في الحساب `fahedbaker-design`.
+2. ارفع هذه الملفات إلى جذر المستودع، من غير مجلدات:
+   `index.html`، `sw.js`، `manifest.webmanifest`، `icon-192.png`، `icon-512.png`، `icon-maskable-512.png`، `apple-touch-icon.png`، `icon.svg`، `README.md`.
+3. من Settings → Pages اختر الفرع `main` والمجلد `/ (root)`.
+4. بعد دقيقة يصير العنوان: https://fahedbaker-design.github.io/Organize/
+
+ملف `organize-data.json` لا يُرفع على المستودع العام. احتفظ به على الآيباد لتستورده.
+
+## 2. التثبيت على الآيباد
+
+افتح العنوان في Safari، ثم زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».
+
+## 3. البيانات الأولى
+
+افتح Organize، واضغط أيقونة الاستيراد (السهم إلى الأسفل)، واختر `organize-data.json`. فيه: التصنيفات، واللقاءات المتكررة من جدولك، وتقييمات المساقات بمراحلها، ومواعيد خطة السنة. ما عليه علامة «؟» بحاجة إلى تأكيد.
+
+## 4. صندوق Claude وتقويم آبل (اختياري)
+
+### أ. المستودع الخاص
+أنشئ مستودعًا **خاصًا** باسم `organize-inbox`، وفعّل خيار إضافة ملف README عند الإنشاء حتى لا يبقى فارغًا.
+
+### ب. المفتاح
+GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token:
+- **Repository access:** Only select repositories ← `organize-inbox`
+- **Repository permissions → Contents:** Read and write
+- **Account permissions → Gists:** Read and write
+- **Expiration:** سنة واحدة
+
+انسخ المفتاح، ثم في Organize افتح الإعدادات (أيقونة المنزلقات) واكتب: اسم الحساب `fahedbaker-design`، والمستودع `organize-inbox`، والمفتاح. ثم احفظ.
+
+بعدها:
+- يحفظ Organize نسخة من بياناتك في `state.json` داخل المستودع الخاص بعد كل تعديل.
+- يقرأ `inbox.json` عند الفتح، وعند العودة إلى التطبيق، وكل 10 دقائق ما دام مفتوحًا. ويطبّق ما يكتبه Claude مع إمكانية التراجع.
+- ينشئ رابط تقويم سريًا ويحدّثه بعد كل تعديل.
+
+### ج. الاشتراك في تقويم آبل
+افتح أيقونة التقويم في Organize، واضغط «اشتراك في تقويم آبل». عند الاشتراك:
+- أطفئ خيار «إزالة التنبيهات».
+- اسمح بإشعارات تطبيق التقويم.
+
+يحدّث الآيباد الاشتراك كل 15 دقيقة إلى ساعة. والرابط سري، فلا تشاركه مع أحد.
+
+## 5. بلا اشتراك مدفوع في Claude
+
+يطلب منك Claude ما تريد في المحادثة، ويعطيك ملف JSON، فتستورده من أيقونة الاستيراد. والنتيجة نفسها، والتقويم يتحدّث وحده.
+
+---
+
+## For Claude: inbox protocol
+
+`inbox.json` in the private repo:
+
+```json
+{"batches":[{"n":1,"note":"short Arabic summary shown to the user","ops":[ ... ]}]}
+```
+
+- Append a new batch with `n` = previous max + 1. The app applies batches with `n` greater than the last one it applied, so never reuse a number.
+- Read `state.json` first, under `.data`, for current ids: tasks, series and slot ids, and exceptions.
+- Ops:
+  - `{"op":"add","task":{id,cat,ar,en,s,e,time?:[h,h],main?,confirm?,kind?:"task"|"assess",n?,note?,subs:[{id,ar,en,due?,done?}]}}`
+  - `{"op":"update","id":..,"set":{..}}` and `{"op":"delete","id":..}`
+  - `{"op":"subs","id":..,"add":[..],"done":[subId..],"undone":[..],"remove":[..]}` and `{"op":"done","id":..}`
+  - `{"op":"series","series":{id,ar,en,slots:[{id,d(0=Sat..6=Fri),s,e,from?,until?}]}}` and `{"op":"deleteSeries","id":..}`
+  - `{"op":"cancel"|"restore","key":"seriesId|slotId|YYYY-MM-DD"}`
+  - `{"op":"move","key":..,"date":..,"s":..,"e":..}` and `{"op":"future","key":..,"date":..,"s":..,"e":..}`
+  - `{"op":"cat","cat":{id,ar,en,c(0-9)}}`
+- Hours are decimals, so 13.5 means 13:30. Dates are `YYYY-MM-DD`. Assessment stage subtasks have ids `st0` to `st4`.
+- A plain data file `{format:1,cats,series,tasks,exc}` can also be imported by hand; items merge by `id`.
+
+## اختصارات لوحة المفاتيح
+
+| المفتاح | العمل |
+|---|---|
+| ← → | الفترة السابقة والتالية |
+| T | اليوم |
+| W · M · Y | أسبوع · شهر · سنة |
+| N | مهمة جديدة |
+| B | موجز اليوم |
+| C | إظهار التصنيفات وإخفاؤها |
+| R | المساقات واللقاءات المتكررة |
+| I | استيراد ملف |
+| U | تحديث صندوق Claude الآن |
+| , | الإعدادات |
+| D | الوضع الليلي |
+| L | تبديل اللغة |
+| ⌘Z · ⇧⌘Z | تراجع · إعادة (لأي تعديل، حتى 60 خطوة) |
+| ? | قائمة الاختصارات |
+| Esc | إغلاق النوافذ |
+
+تعمل مع لوحة المفاتيح العربية أيضًا، ولا تعمل أثناء الكتابة في حقل.
+
+## روابط لتطبيق «الاختصارات» في iOS
+
+أضف إجراء «فتح عناوين URL» بأحد هذه الروابط:
+
+```
+https://fahedbaker-design.github.io/Organize/#new
+https://fahedbaker-design.github.io/Organize/#brief
+https://fahedbaker-design.github.io/Organize/#week
+https://fahedbaker-design.github.io/Organize/#month
+https://fahedbaker-design.github.io/Organize/#year
+```
+
+ملاحظة: تفتح هذه الروابط Safari، لا أيقونة الشاشة الرئيسية؛ فبيانات Safari منفصلة عن بيانات الأيقونة على iPad.
