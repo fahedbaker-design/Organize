@@ -14,7 +14,7 @@ html,body{height:100%}html{background:var(--bg);padding-top:env(safe-area-inset-
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--font);font-feature-settings:'tnum' 1;overflow:hidden;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
 @media (display-mode:standalone){html{padding-top:max(20px,env(safe-area-inset-top,0px))}}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-button,.blk,.bar{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button,.blk,.bar,.hcol{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .top{display:flex;align-items:center;gap:8px;padding:10px 16px;flex-wrap:wrap;flex:none}
 .ib{width:var(--h);height:var(--h);border-radius:50%;border:1px solid var(--line);background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;font-weight:600;font-size:13px;position:relative}
@@ -124,7 +124,7 @@ button,.blk,.bar{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <script>
 'use strict';
 {
-const APP_VER='1.0.1';
+const APP_VER='1.0.2';
 const $=(s,r=document)=>r.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -215,7 +215,7 @@ const TIPS=[
  ['#prev',()=>[tr('الفترة السابقة','Previous period'),tr('الأسبوع أو الشهر أو السنة التي قبل هذه.','The week, month or year before this one.'),UI.lang==='ar'?'→':'←']],
  ['#next',()=>[tr('الفترة التالية','Next period'),tr('الأسبوع أو الشهر أو السنة التي بعد هذه.','The week, month or year after this one.'),UI.lang==='ar'?'←':'→']],
  ['#tod',()=>[tr('اليوم','Today'),tr('يعود إلى الفترة التي فيها اليوم.','Goes back to the period with today in it.'),'T']],
- ['[data-z="week"]',()=>[tr('أسبوع','Week'),tr('الساعات من 6:00 إلى 24:00. اسحب الكتلة لنقلها، واسحب حافتها السفلية لتغيير مدتها، واضغط مكانًا فارغًا لإضافة جلسة.','Hours 6:00–24:00. Drag a block to move it, drag its bottom edge to change its length, tap an empty slot to add a session.'),'W']],
+ ['[data-z="week"]',()=>[tr('أسبوع','Week'),tr('الساعات من 6:00 إلى 24:00. اسحب الكتلة لنقلها، واسحب حافتها السفلية لتغيير مدتها، وانقر مرتين بالفأرة أو اضغط مطولًا مكانًا فارغًا لإضافة جلسة.','Hours 6:00–24:00. Drag a block to move it, drag its bottom edge to change its length; double-click with the mouse or long-press an empty slot to add a session.'),'W']],
  ['[data-z="month"]',()=>[tr('شهر','Month'),tr('مخطط زمني لمهام الشهر. اضغط رأس أسبوع لفتحه.','A timeline of the month’s tasks. Tap a week heading to open it.'),'M']],
  ['[data-z="year"]',()=>[tr('سنة','Year'),tr('المهام الرئيسية على ثلاثة عشر شهرًا. اضغط شهرًا لفتحه.','Main tasks across thirteen months. Tap a month to open it.'),'Y']],
  ['#newt,#newt2',()=>[tr('مهمة جديدة','New task'),tr('مهمة، أو جلسة بوقت محدد، أو تقييم بمراحله الخمس.','A task, a timed session, or an assessment with its five stages.'),'N']],
@@ -255,7 +255,7 @@ document.addEventListener('pointerdown',e=>{hideTip();clearTimeout(lpT);const b=
 document.addEventListener('pointerup',()=>clearTimeout(lpT),true);document.addEventListener('pointercancel',()=>clearTimeout(lpT),true);
 addEventListener('scroll',hideTip,true);document.addEventListener('keydown',hideTip,true);
 document.addEventListener('click',e=>{const b=tipTarget(e.target);if(b&&b._tipped){b._tipped=false;e.preventDefault();e.stopPropagation()}},true);
-document.addEventListener('contextmenu',e=>{if(tipTarget(e.target)||(e.target.closest&&e.target.closest('.blk')))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(tipTarget(e.target)||(e.target.closest&&e.target.closest('.blk,.hcol')))e.preventDefault()});
 
 /* ---------- bars ---------- */
 const bar=(t,small)=>{const p=pct(t),c=col(t);return `<button class="bar" data-t="${t.id}" style="background:var(--c${c})"><span class="fill" style="width:${p}%;background:var(--c${c}d)"></span>${small?'':`<span class="lab"><span>${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t))}</span><span class="pc">${p}%</span></span>`}</button>`};
@@ -324,13 +324,18 @@ const curSubs=()=>POP.t?(DB.tasks.find(x=>x.id===POP.t).subs):(DB.osub[POP.k]=DB
 
 /* ---------- drag: move a block (15-minute steps, across days), or stretch it from its bottom edge; a tap opens it ---------- */
 let G=null;
+/* adding in the hours area: double-click with the mouse, or long-press (finger, Pencil). A single tap adds nothing. */
+let lastTap=null,lpAdd=0,eatClick=0;
+function addAt(col,y){const r=col.getBoundingClientRect(),h=clamp(Math.floor(((y-r.top)/PX+H0)*2)/2,H0,H1-1);editTask(null,{s:col.dataset.date,time:[h,h+1]})}
+document.addEventListener('click',e=>{if(eatClick&&Date.now()-eatClick<900){eatClick=0;e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#pop,.modal'))return;const b=e.target.closest('.blk');
-  if(!b){const col=e.target.closest('.hcol');if(col)G={empty:col,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};return}
+  if(!b){const col=e.target.closest('.hcol');clearTimeout(lpAdd);if(col){G={empty:col,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,pt:e.pointerType};const g0=G;if(!POP)lpAdd=setTimeout(()=>{if(G===g0&&!g0.moved){g0.done=true;eatClick=Date.now();addAt(col,g0.y)}},500)}return}
   const col=b.parentElement,cr=col.getBoundingClientRect();G={b,id:e.pointerId,x:e.clientX,y:e.clientY,top:b.offsetTop,h:b.offsetHeight,cw:cr.width,rs:!!e.target.closest('.grip'),date:col.dataset.date,moved:false,dx:0};try{b.setPointerCapture(e.pointerId)}catch(_){}});
-document.addEventListener('pointermove',e=>{if(!G||G.id!==e.pointerId)return;const dx=e.clientX-G.x,dy=e.clientY-G.y;if(!G.moved&&Math.hypot(dx,dy)<8)return;G.moved=true;if(G.empty)return;G.b.classList.add('drag');
+document.addEventListener('pointermove',e=>{if(!G||G.id!==e.pointerId)return;const dx=e.clientX-G.x,dy=e.clientY-G.y;if(!G.moved&&Math.hypot(dx,dy)<8)return;G.moved=true;if(G.empty){clearTimeout(lpAdd);return}G.b.classList.add('drag');
   const q=Math.round(dy/PX*4)/4*PX;if(G.rs)G.b.style.height=Math.max(PX/4,G.h+q)+'px';else{G.b.style.top=(G.top+q)+'px';G.dx=Math.round(dx/G.cw);G.b.style.transform=`translateX(${G.dx*G.cw}px)`}});
 function gEnd(e){if(!G||G.id!==e.pointerId)return;const g=G;G=null;
-  if(g.empty){if(!g.moved&&e.type==='pointerup'&&!POP){const r=g.empty.getBoundingClientRect(),h=clamp(Math.floor(((e.clientY-r.top)/PX+H0)*2)/2,H0,H1-1);editTask(null,{s:g.empty.dataset.date,time:[h,h+1]})}return}
+  if(g.empty){clearTimeout(lpAdd);if(g.done){eatClick=Date.now();return}if(g.moved||e.type!=='pointerup'||POP||g.pt!=='mouse')return;
+    const now=Date.now();if(lastTap&&now-lastTap.t<450&&lastTap.col===g.empty&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<12){lastTap=null;addAt(g.empty,e.clientY)}else lastTap={t:now,col:g.empty,x:e.clientX,y:e.clientY};return}
   const b=g.b;if(e.type==='pointercancel'){render();return}
   if(!g.moved){POP=b.dataset.tk?{t:b.dataset.tk,rect:b.getBoundingClientRect()}:{k:b.dataset.k,rect:b.getBoundingClientRect()};pop();return}
   const ns=Math.round((H0+b.offsetTop/PX)*4)/4,ne=Math.round((H0+(b.offsetTop+b.offsetHeight+2)/PX)*4)/4,nd=add(g.date,g.dx*(UI.lang==='ar'?-1:1));
