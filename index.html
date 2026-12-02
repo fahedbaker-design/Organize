@@ -126,7 +126,7 @@ button,.blk,.bar,.hcol{-webkit-touch-callout:none;-webkit-user-select:none;user-
 <script>
 'use strict';
 {
-const APP_VER='1.1.0';
+const APP_VER='1.2.0';
 const $=(s,r=document)=>r.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,7 +193,7 @@ const uiSave=()=>{try{localStorage.setItem('organize-ui',JSON.stringify({lang:UI
 /* ---------- recurring meetings: series with several weekly slots; one-off moves and cancellations by key ---------- */
 function occ(a,b,all){const out=[];if(UI.hideM&&!all)return out;
   for(let d=add(a,-7);d<=add(b,7);d=add(d,1))for(const s of DB.series)for(const sl of s.slots){if(sl.d!==wd(d)||(sl.from&&d<sl.from)||(sl.until&&d>sl.until))continue;
-    const k=`${s.id}|${sl.id}|${d}`,x=DB.exc[k]||{},dd=x.date||d;if(dd>=a&&dd<=b)out.push({k,ser:s,orig:d,date:dd,s:x.s??sl.s,e:x.e??sl.e,cancel:!!x.cancel,moved:!!x.date||x.s!=null})}
+    const k=`${s.id}|${sl.id}|${d}`,x=DB.exc[k]||{},dd=x.date||d;if(x.del)continue;if(dd>=a&&dd<=b)out.push({k,ser:s,orig:d,date:dd,s:x.s??sl.s,e:x.e??sl.e,cancel:!!x.cancel,moved:!!x.date||x.s!=null})}
   return out}
 const keyParts=k=>{const[sid,slid,d]=k.split('|');return{sid,slid,d}};
 
@@ -319,8 +319,8 @@ function pop(){const el=$('#pop'),P=POP;if(!P){el.hidden=true;return}let h='';
   else if(P.k){const o=occAt(P.k);if(!o){POP=null;el.hidden=true;return}const sl=o.ser.slots.filter(x=>!x.until||x.until>=today()).map(x=>`${tr(...DAYS[x.d])} ${hm(x.s)}`).join(tr('، ',', '));DB.osub[P.k]=DB.osub[P.k]||[];
     h=`<div class="ph"><span class="sub">${ic('repeat',14)} ${tr('لقاء متكرر','Recurring meeting')}: ${esc(sl)}</span><button class="ib" id="xp">${ic('close')}</button></div><h3>${esc(nm(o.ser))}</h3><div class="sub">${fdate(o.date,{weekday:'long',day:'numeric',month:'long'})} · ${hm(o.s)}–${hm(o.e)}${o.cancel?' · '+tr('ملغى','cancelled'):''}</div>
     <div style="margin-top:10px">${subRows(DB.osub[P.k],true)}</div>
-    <div class="acts">${o.moved&&!o.cancel?`<button class="btn dark" id="future">${tr('اعتماد هذا الموعد للقاءات القادمة','Use this time for the coming meetings')}</button>`:''}${o.cancel||o.moved?`<button class="btn" id="restore">${tr('إعادته إلى موعده الأصلي','Back to its usual time')}</button>`:''}${o.cancel?'':`<button class="btn" id="cancelo">${tr('إلغاء هذا اللقاء','Cancel this meeting')}</button>`}<button class="btn" id="serEdit">${ic('pen',16)}${tr('تعديل التكرار','Edit repeating')}</button></div>
-    <div class="hint">${tr('النقل والإلغاء يخصان هذا اللقاء وحده، ولا يسألك التطبيق عن غيره. لاعتماد الموعد الجديد لما بعده اضغط «اعتماد هذا الموعد للقاءات القادمة»؛ وتبقى اللقاءات السابقة كما هي.','Moving or cancelling changes this meeting only. To keep the new time for the meetings after it, tap “Use this time for the coming meetings”; earlier meetings stay as they were.')}</div>`}
+    <div class="acts">${o.moved&&!o.cancel?`<button class="btn dark" id="future">${tr('اعتماد هذا الموعد للقاءات القادمة','Use this time for the coming meetings')}</button>`:''}${o.cancel||o.moved?`<button class="btn" id="restore">${tr('إعادته إلى موعده الأصلي','Back to its usual time')}</button>`:''}${o.cancel?'':`<button class="btn" id="cancelo">${tr('إلغاء هذا اللقاء','Cancel this meeting')}</button>`}<button class="btn danger" id="delo">${ic('trash',16)}${tr('حذف هذا اللقاء','Delete this meeting')}</button><button class="btn" id="serEdit">${ic('pen',16)}${tr('تعديل التكرار','Edit repeating')}</button></div>
+    <div class="hint">${tr('النقل والإلغاء والحذف تخص هذا اللقاء وحده، ولا يسألك التطبيق عن غيره. لاعتماد الموعد الجديد لما بعده اضغط «اعتماد هذا الموعد للقاءات القادمة»؛ وتبقى اللقاءات السابقة كما هي.','Moving, cancelling or deleting changes this meeting only. To keep the new time for the meetings after it, tap “Use this time for the coming meetings”; earlier meetings stay as they were.')}</div>`}
   el.innerHTML=h;el.hidden=false;const r=P.rect,W=el.offsetWidth,H=el.offsetHeight,rtl=UI.lang==='ar';let x=rtl?r.left-W-8:r.right+8;if(x<12||x+W>innerWidth-12)x=rtl?r.right+8:r.left-W-8;x=clamp(x,12,innerWidth-W-12);
   el.style.left=x+'px';el.style.top=clamp(r.top,12,innerHeight-H-12)+'px'}
 function occAt(k){const{d}=keyParts(k),x=DB.exc[k];const a=x&&x.date&&x.date<d?x.date:d,b=x&&x.date&&x.date>d?x.date:d;return occ(add(a,-1),add(b,1),true).find(o=>o.k===k)}
@@ -444,6 +444,7 @@ function applyOp(op){const T=op.id&&DB.tasks.find(x=>x.id===op.id);
     case'series':if(op.series)mergeById(DB.series,[Object.assign(op.series,{slots:(op.series.slots||[]).map(y=>Object.assign({id:uid()},y))})]);break;
     case'deleteSeries':DB.series=DB.series.filter(x=>x.id!==op.id);break;
     case'cancel':if(op.key)DB.exc[op.key]={cancel:1};break;
+    case'remove':if(op.key){DB.exc[op.key]={del:1};delete DB.osub[op.key]}break;
     case'move':if(op.key)DB.exc[op.key]={date:op.date,s:op.s,e:op.e};break;
     case'restore':if(op.key)delete DB.exc[op.key];break;
     case'future':if(op.key){const{sid,slid,d}=keyParts(op.key),s=DB.series.find(x=>x.id===sid),sl=s&&s.slots.find(x=>x.id===slid);if(sl){sl.until=add(d,-1);s.slots.push({id:uid(),d:wd(op.date),s:op.s,e:op.e,from:op.date});delete DB.exc[op.key]}}break;
@@ -565,6 +566,7 @@ document.addEventListener('click',e=>{const g=x=>e.target.closest(x);let n;
   if(n=g('[data-s]')){const s=curSubs()[+n.dataset.s];s.done=!s.done;save();render();return}
   if(g('#xp')){POP=null;pop();return}
   if(g('#edt')){const id=POP.t;POP=null;pop();editTask(id);return}
+  if(g('#delo')){const k=POP.k,old=DB.exc[k],sb=DB.osub[k];DB.exc[k]={del:1};delete DB.osub[k];POP=null;save();render();toast(tr('حُذف هذا اللقاء وحده','This meeting alone was deleted'),[[tr('تراجع','Undo'),()=>{if(old)DB.exc[k]=old;else delete DB.exc[k];if(sb)DB.osub[k]=sb;save();render()}]]);return}
   if(g('#cancelo')){DB.exc[POP.k]={cancel:1};POP=null;save();render();return}
   if(g('#restore')){delete DB.exc[POP.k];POP=null;save();render();return}
   if(g('#future')){const x=DB.exc[POP.k];applyOp({op:'future',key:POP.k,date:x.date,s:x.s,e:x.e});POP=null;save();render();toast(tr('اعتُمد الموعد الجديد للقاءات القادمة','New time kept for the coming meetings'));return}

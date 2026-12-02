@@ -1,4 +1,4 @@
-# Organize 1.1.0
+# Organize 1.2.0
 
 تطبيق تنظيم الوقت من مجموعة Studio. شاشة واحدة هي التقويم، وكل مهمة شريط يمتلئ كلما أنجزت مهامه الفرعية.
 
@@ -67,7 +67,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
   - `{"op":"update","id":..,"set":{..}}` and `{"op":"delete","id":..}`
   - `{"op":"subs","id":..,"add":[..],"done":[subId..],"undone":[..],"remove":[..]}` and `{"op":"done","id":..}`
   - `{"op":"series","series":{id,ar,en,slots:[{id,d(0=Sat..6=Fri),s,e,from?,until?}]}}` and `{"op":"deleteSeries","id":..}`
-  - `{"op":"cancel"|"restore","key":"seriesId|slotId|YYYY-MM-DD"}`
+  - `{"op":"cancel"|"restore","key":"seriesId|slotId|YYYY-MM-DD"}` and `{"op":"remove","key":..}` (deletes that one meeting from every view; the series stays)
   - `{"op":"move","key":..,"date":..,"s":..,"e":..}` and `{"op":"future","key":..,"date":..,"s":..,"e":..}`
   - `{"op":"cat","cat":{id,ar,en,c(0-9)}}`
 - Hours are decimals, so 13.5 means 13:30. Dates are `YYYY-MM-DD`. Assessment stage subtasks have ids `st0` to `st4`.
