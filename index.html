@@ -107,7 +107,8 @@ button,.blk,.bar{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 /* bars at the bottom: update, undo */
 .toast{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:8px 8px 8px 16px;border-radius:24px;z-index:90;max-width:92%;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600}
 .toast button{height:32px;border-radius:16px;border:0;padding:0 12px;background:var(--btnink);color:var(--btn);font-weight:600}
-.tip{position:fixed;z-index:95;background:var(--btn);color:var(--btnink);border-radius:var(--r);padding:6px 10px;font-size:12px;font-weight:600;pointer-events:none}
+.tip{position:fixed;z-index:95;max-width:min(280px,90vw);background:var(--btn);color:var(--btnink);border-radius:var(--r);padding:8px 12px;font-size:12px;font-weight:400;line-height:1.5;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.tip b{display:block;font-weight:600;font-size:13px}
 /* brief */
 .brief h2{font-size:24px}
 .bsec{display:flex;flex-direction:column}.bsec>.sub{margin:8px 0 2px}
@@ -123,7 +124,7 @@ button,.blk,.bar{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <script>
 'use strict';
 {
-const APP_VER='1.0.0';
+const APP_VER='1.0.1';
 const $=(s,r=document)=>r.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -208,12 +209,53 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');i
 async function saveFile(name,blob){let file=null;try{file=new File([blob],name,{type:blob.type})}catch(e){}
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-/* long press on a round button shows its name (iPad has no hover) */
-let lpT=0,tipEl=null;
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-tip]');clearTimeout(lpT);if(tipEl)tipEl.remove();if(!b)return;lpT=setTimeout(()=>{const r=b.getBoundingClientRect();tipEl=document.createElement('div');tipEl.className='tip';tipEl.textContent=b.dataset.tip;document.body.appendChild(tipEl);tipEl.style.top=(r.bottom+8)+'px';tipEl.style.left=clamp(r.left+r.width/2-tipEl.offsetWidth/2,8,innerWidth-tipEl.offsetWidth-8)+'px';b._tipped=true;setTimeout(()=>{if(tipEl)tipEl.remove()},2500)},500)},true);
+/* tooltip bubbles, as in Grade: name (key) and what the button does.
+   Hover (mouse, hovering Apple Pencil) after 0.4 s, or long press 0.5 s (finger, Pencil) without running the button. */
+const TIPS=[
+ ['#prev',()=>[tr('الفترة السابقة','Previous period'),tr('الأسبوع أو الشهر أو السنة التي قبل هذه.','The week, month or year before this one.'),UI.lang==='ar'?'→':'←']],
+ ['#next',()=>[tr('الفترة التالية','Next period'),tr('الأسبوع أو الشهر أو السنة التي بعد هذه.','The week, month or year after this one.'),UI.lang==='ar'?'←':'→']],
+ ['#tod',()=>[tr('اليوم','Today'),tr('يعود إلى الفترة التي فيها اليوم.','Goes back to the period with today in it.'),'T']],
+ ['[data-z="week"]',()=>[tr('أسبوع','Week'),tr('الساعات من 6:00 إلى 24:00. اسحب الكتلة لنقلها، واسحب حافتها السفلية لتغيير مدتها، واضغط مكانًا فارغًا لإضافة جلسة.','Hours 6:00–24:00. Drag a block to move it, drag its bottom edge to change its length, tap an empty slot to add a session.'),'W']],
+ ['[data-z="month"]',()=>[tr('شهر','Month'),tr('مخطط زمني لمهام الشهر. اضغط رأس أسبوع لفتحه.','A timeline of the month’s tasks. Tap a week heading to open it.'),'M']],
+ ['[data-z="year"]',()=>[tr('سنة','Year'),tr('المهام الرئيسية على ثلاثة عشر شهرًا. اضغط شهرًا لفتحه.','Main tasks across thirteen months. Tap a month to open it.'),'Y']],
+ ['#newt,#newt2',()=>[tr('مهمة جديدة','New task'),tr('مهمة، أو جلسة بوقت محدد، أو تقييم بمراحله الخمس.','A task, a timed session, or an assessment with its five stages.'),'N']],
+ ['#brf',()=>[tr('موجز اليوم','Today brief'),tr('لقاءات اليوم وجلساته، وما يُستحق اليوم، وما تأخر.','Today’s meetings and sessions, what is due and what is overdue.'),'B']],
+ ['#imp,#imp2',()=>[tr('استيراد ملف','Import file'),tr('ملف بيانات أو تعديلات يجهّزها Claude. يمكنك التراجع بعده.','A data file or a batch of changes from Claude. You can undo it.'),'I']],
+ ['#ics',()=>[tr('تقويم آبل','Apple Calendar'),tr('رابط اشتراك تصل به المواعيد والتنبيهات إلى تقويم آبل، أو حفظها في ملف تقويم.','A subscription link that brings dates and alerts to Apple Calendar, or save them as a calendar file.'),'']],
+ ['#syn',()=>[tr('تحديث من Claude الآن','Check Claude inbox now'),tr('يقرأ صندوق Claude على GitHub الآن، بدل انتظار القراءة التلقائية كل 10 دقائق.','Reads the Claude inbox on GitHub now instead of waiting for the 10-minute check.'),'U']],
+ ['#crs',()=>[tr('المساقات واللقاءات المتكررة','Courses and recurring meetings'),tr('المواعيد الأسبوعية لكل مساق ولقاء، وتعديلها كلها مرة واحدة.','The weekly times of every course and meeting, changed all at once.'),'R']],
+ ['#cats',()=>[tr('التصنيفات','Categories'),tr('اختر ما يظهر في التقويم. المخفي يختفي من كل العروض ومن شريط الحالة.','Choose what shows in the calendar. Hidden items leave every view and the status bar.'),'C']],
+ ['#nts',()=>[tr('ملاحظات التعديل','Notes for changes'),tr('اكتب ما تريد تغييره في التطبيق، ثم انسخه وأرسله إلى Claude.','Write what you want changed in the app, then copy it to Claude.'),'']],
+ ['#bak',()=>[tr('نسخة احتياطية','Backup'),tr('احفظ نسخة كاملة من بياناتك في ملف، أو استعد نسخة سابقة.','Save a full copy of your data to a file, or restore an earlier one.'),'']],
+ ['#set',()=>[tr('الإعدادات','Settings'),tr('ساعة الموجز، والتنبيهات، ومدد مراحل التقييم، وربط GitHub.','Brief time, alerts, assessment stage lengths and the GitHub link.'),',']],
+ ['#thm',()=>[tr('الوضع الليلي','Dark mode'),tr('بين الفاتح والداكن.','Switches between light and dark.'),'D']],
+ ['#lng',()=>[tr('اللغة','Language'),tr('بين العربية والإنجليزية.','Switches between Arabic and English.'),'L']],
+ ['#edt',()=>[tr('تعديل المهمة','Edit task'),tr('العنوان، والتواريخ، والتصنيف، والنوع، والملاحظة، أو حذفها.','Title, dates, category, type and note, or delete it.'),'']],
+ ['#xp,.ib[data-close]',()=>[tr('إغلاق','Close'),'','Esc']],
+ ['#addf button',()=>[tr('إضافة مهمة فرعية','Add subtask'),tr('اكتبها في الحقل ثم اضغط هنا أو زر الإدخال.','Type it in the field, then tap here or press Return.'),'']],
+ ['[data-sdel]',()=>[tr('حذف المهمة الفرعية','Delete subtask'),'','']],
+ ['[data-sed]',()=>[tr('تعديل التكرار','Edit repeating'),tr('يغيّر مواعيد هذا اللقاء كلها.','Changes every time of this meeting.'),'']],
+ ['[data-sld]',()=>[tr('حذف هذا الموعد الأسبوعي','Delete this weekly time'),tr('يُحذف عند الحفظ.','Removed when you save.'),'']],
+ ['[data-cc]',()=>[tr('اللون','Colour'),tr('اضغط للانتقال إلى اللون التالي.','Tap for the next colour.'),'']],
+ ['[data-cd]',()=>[tr('حذف التصنيف','Delete category'),tr('تنتقل مهامه إلى التصنيف الأول.','Its tasks move to the first category.'),'']],
+ ['[data-nd]',()=>[tr('حذف الملاحظة','Delete note'),'','']]];
+function tipText(el){for(const[sel,f]of TIPS)if(el.matches(sel)){const[n,d,k]=f();return{n:k?`${n} (${k})`:n,d}}const t=el.dataset.tip;return t?{n:t,d:''}:null}
+const tipTarget=el=>el&&el.closest&&(el.closest('[data-tip]')||TIPS.reduce((r,[sel])=>r||el.closest(sel),null));
+let tipT=0,lpT=0,tipFor=null,tipPend=null;
+function tipBox(){let t=$('#tipb');if(!t){t=document.createElement('div');t.id='tipb';t.className='tip';t.hidden=true;t.setAttribute('role','tooltip');document.body.appendChild(t)}return t}
+function showTip(el){if(!el.isConnected)return;const x=tipText(el);if(!x)return;const t=tipBox();t.innerHTML=`<b>${esc(x.n)}</b>${x.d?esc(x.d):''}`;t.hidden=false;
+  const r=el.getBoundingClientRect(),tw=t.offsetWidth,th=t.offsetHeight;let y=r.bottom+8;if(y+th>innerHeight-8)y=r.top-th-8;
+  t.style.left=clamp(r.left+r.width/2-tw/2,8,innerWidth-tw-8)+'px';t.style.top=Math.max(8,y)+'px';tipFor=el;tipPend=null}
+function hideTip(){clearTimeout(tipT);tipFor=tipPend=null;const t=$('#tipb');if(t)t.hidden=true}
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||e.buttons)return;const el=tipTarget(e.target);if(!el||el===tipFor||el===tipPend)return;clearTimeout(tipT);tipPend=el;tipT=setTimeout(()=>showTip(el),400)});
+document.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const el=tipTarget(e.target);if(!el||(e.relatedTarget&&el.contains(e.relatedTarget)))return;if(tipPend===el){clearTimeout(tipT);tipPend=null}if(tipFor===el)hideTip()});
+document.addEventListener('pointerdown',e=>{hideTip();clearTimeout(lpT);const b=tipTarget(e.target);if(!b)return;const x0=e.clientX,y0=e.clientY;
+  lpT=setTimeout(()=>{showTip(b);b._tipped=true;setTimeout(()=>{if(tipFor===b)hideTip()},3500)},500);
+  const mv=ev=>{if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>10){clearTimeout(lpT);document.removeEventListener('pointermove',mv,true)}};document.addEventListener('pointermove',mv,true)},true);
 document.addEventListener('pointerup',()=>clearTimeout(lpT),true);document.addEventListener('pointercancel',()=>clearTimeout(lpT),true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tip]');if(b&&b._tipped){b._tipped=false;e.preventDefault();e.stopPropagation()}},true);
-document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-tip],.blk'))e.preventDefault()});
+addEventListener('scroll',hideTip,true);document.addEventListener('keydown',hideTip,true);
+document.addEventListener('click',e=>{const b=tipTarget(e.target);if(b&&b._tipped){b._tipped=false;e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('contextmenu',e=>{if(tipTarget(e.target)||(e.target.closest&&e.target.closest('.blk')))e.preventDefault()});
 
 /* ---------- bars ---------- */
 const bar=(t,small)=>{const p=pct(t),c=col(t);return `<button class="bar" data-t="${t.id}" style="background:var(--c${c})"><span class="fill" style="width:${p}%;background:var(--c${c}d)"></span>${small?'':`<span class="lab"><span>${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t))}</span><span class="pc">${p}%</span></span>`}</button>`};
