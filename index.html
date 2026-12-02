@@ -127,7 +127,7 @@ button,.blk,.bar,.hcol{-webkit-touch-callout:none;-webkit-user-select:none;user-
 <script>
 'use strict';
 {
-const APP_VER='1.3.0';
+const APP_VER='1.4.0';
 const $=(s,r=document)=>r.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -146,7 +146,7 @@ const H0=6,H1=24,PX=46;
 const tsel=(attr,h)=>{const v=Math.round((h??10)*4)/4;let o='';for(let q=0;q<=96;q++){const x=q/4;o+=`<option value="${hm(x)}" ${x===v?'selected':''}>${hm(x)}</option>`}return `<select ${attr}>${o}</select>`};
 
 /* ---------- icons (Lucide, as in Grade) ---------- */
-const IC={prev:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',today:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><circle cx="12" cy="15" r="1.5"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+const IC={undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',prev:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',today:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><circle cx="12" cy="15" r="1.5"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
 import:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',cal:'<path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M19 16v6"/><path d="m16 19 3 3 3-3"/>',
 book:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/>',
 note:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/>',save:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
@@ -224,6 +224,7 @@ const TIPS=[
  ['[data-z="month"]',()=>[tr('شهر','Month'),tr('مخطط زمني لمهام الشهر. اضغط رأس أسبوع لفتحه.','A timeline of the month’s tasks. Tap a week heading to open it.'),'M']],
  ['[data-z="year"]',()=>[tr('سنة','Year'),tr('المهام الرئيسية على ثلاثة عشر شهرًا. اضغط شهرًا لفتحه.','Main tasks across thirteen months. Tap a month to open it.'),'Y']],
  ['#newt,#newt2',()=>[tr('مهمة جديدة','New task'),tr('مهمة، أو جلسة بوقت محدد، أو تقييم بمراحله الخمس.','A task, a timed session, or an assessment with its five stages.'),'N']],
+ ['#und',()=>[tr('تراجع','Undo'),tr('يرجع آخر تعديل: نقل أو مدة أو حذف أو تعديل. اضغطه أكثر من مرة للرجوع خطوات.','Reverts the last change: a move, a length, a delete or an edit. Press again to go further back.'),'⌘Z']],
  ['#brf',()=>[tr('موجز اليوم','Today brief'),tr('لقاءات اليوم وجلساته، وما يُستحق اليوم، وما تأخر.','Today’s meetings and sessions, what is due and what is overdue.'),'B']],
  ['#imp,#imp2',()=>[tr('استيراد ملف','Import file'),tr('ملف بيانات أو تعديلات يجهّزها Claude. يمكنك التراجع بعده.','A data file or a batch of changes from Claude. You can undo it.'),'I']],
  ['#ics',()=>[tr('تقويم آبل','Apple Calendar'),tr('رابط اشتراك تصل به المواعيد والتنبيهات إلى تقويم آبل، أو حفظها في ملف تقويم.','A subscription link that brings dates and alerts to Apple Calendar, or save them as a calendar file.'),'']],
@@ -296,7 +297,7 @@ function render(){const r=document.documentElement;r.lang=UI.lang;r.dir=UI.lang=
   const a=D(UI.anchor),[s0,e0]=range(),rtl=UI.lang==='ar';
   const per=UI.zoom==='week'?`${D(s0).getDate()} – ${fdate(e0,{day:'numeric',month:'long'})}`:UI.zoom==='month'?`${tr(...MON[a.getMonth()])} ${a.getFullYear()}`:`${a.getFullYear()} – ${D(e0).getFullYear()}`;
   const hidden=Object.values(UI.hide).some(Boolean)||UI.hideM;
-  $('#top').innerHTML=`${B('prev',rtl?'next':'prev','السابق','Previous')}${B('tod','today','اليوم','Today')}${B('next',rtl?'prev':'next','التالي','Next')}<span class="per">${per}</span><div class="seg">${[['week','أسبوع','Week'],['month','شهر','Month'],['year','سنة','Year']].map(z=>`<button data-z="${z[0]}" class="${UI.zoom===z[0]?'on':''}">${tr(z[1],z[2])}</button>`).join('')}</div><span class="sp"></span>${B('newt','plus','مهمة جديدة','New task','pri')}${B('brf','sunrise','موجز اليوم','Today brief')}<span class="sep"></span>${B('imp','import','استيراد ملف','Import file')}${B('ics','cal','تقويم آبل','Apple Calendar')}${B('syn','sync','تحديث من Claude الآن','Check Claude inbox now')}<span class="sep"></span>${B('crs','book','المساقات واللقاءات المتكررة','Courses and recurring meetings')}${B('cats','tag','التصنيفات: إظهار وإخفاء','Categories: show and hide',hidden?'on':'')}${B('nts','note','ملاحظات التعديل','Notes for changes')}${B('bak','save','نسخة احتياطية','Backup')}${B('set','sliders','الإعدادات','Settings')}<span class="sep"></span>${B('thm',UI.theme==='dark'?'sun':'moon','الوضع الليلي','Dark mode')}<button class="ib" id="lng" data-tip="Language / اللغة">${tr('EN','ع')}</button>`;
+  $('#top').innerHTML=`${B('prev',rtl?'next':'prev','السابق','Previous')}${B('tod','today','اليوم','Today')}${B('next',rtl?'prev':'next','التالي','Next')}<span class="per">${per}</span><div class="seg">${[['week','أسبوع','Week'],['month','شهر','Month'],['year','سنة','Year']].map(z=>`<button data-z="${z[0]}" class="${UI.zoom===z[0]?'on':''}">${tr(z[1],z[2])}</button>`).join('')}</div><span class="sp"></span>${B('newt','plus','مهمة جديدة','New task','pri')}${B('brf','sunrise','موجز اليوم','Today brief')}<button class="ib" id="und" data-tip="${esc(tr('تراجع','Undo'))}" aria-label="${esc(tr('تراجع','Undo'))}" ${HIST.length?'':'disabled'}>${ic('undo')}</button><span class="sep"></span>${B('imp','import','استيراد ملف','Import file')}${B('ics','cal','تقويم آبل','Apple Calendar')}${B('syn','sync','تحديث من Claude الآن','Check Claude inbox now')}<span class="sep"></span>${B('crs','book','المساقات واللقاءات المتكررة','Courses and recurring meetings')}${B('cats','tag','التصنيفات: إظهار وإخفاء','Categories: show and hide',hidden?'on':'')}${B('nts','note','ملاحظات التعديل','Notes for changes')}${B('bak','save','نسخة احتياطية','Backup')}${B('set','sliders','الإعدادات','Settings')}<span class="sep"></span>${B('thm',UI.theme==='dark'?'sun':'moon','الوضع الليلي','Dark mode')}<button class="ib" id="lng" data-tip="Language / اللغة">${tr('EN','ع')}</button>`;
   const T=today(),inP=VT().filter(t=>t.s<=e0&&t.e>=s0&&(UI.zoom==='year'?t.main:!t.main)),done=inP.filter(t=>pct(t)===100).length,subs=inP.reduce((n,t)=>n+(t.subs||[]).length,0),sd=inP.reduce((n,t)=>n+(t.subs||[]).filter(x=>x.done).length,0),pp=subs?Math.round(100*sd/subs):0,late=VT().filter(t=>!t.main&&t.e<T&&pct(t)<100).length;
   const gh=DB.set.gh,synced=gh.token&&gh.owner?(DB.sync.err?`<span class="late">${esc(DB.sync.err)}</span>`:(DB.sync.last?`<span>${tr('آخر مزامنة','Last sync')} ${new Date(DB.sync.last).toLocaleTimeString(LC(),{hour:'numeric',minute:'2-digit'})}</span>`:'')):'';
   $('#bot').innerHTML=`<div class="hprog"><i style="width:${pp}%"></i><span>${sd}/${subs} · ${pp}%</span></div><span>${inP.length} ${tr('مهام','tasks')} · ${done} ${tr('منجزة','done')}</span>${late?`<span class="late">${late} ${tr('متأخرة','overdue')}</span>`:''}<span class="sp"></span>${synced}<span>Organize ${APP_VER}</span>`;
@@ -357,7 +358,7 @@ function gEnd(e){if(!G||G.id!==e.pointerId)return;const g=G;G=null;
   const ns=Math.round((H0+b.offsetTop/PX)*4)/4,ne=Math.round((H0+(b.offsetTop+b.offsetHeight+2)/PX)*4)/4,nd=add(g.date,g.dx*(UI.lang==='ar'?-1:1));
   if(b.dataset.tk){const t=DB.tasks.find(x=>x.id===b.dataset.tk);t.s=t.e=nd;t.time=[clamp(ns,0,24),clamp(Math.max(ne,ns+.25),0,24)]}
   else{const k=b.dataset.k,o=occAt(k);DB.exc[k]={date:nd,s:ns,e:Math.max(ne,ns+.25)};const sl=o&&o.ser.slots.find(x=>x.id===keyParts(k).slid);if(sl&&nd===o.orig&&ns===sl.s&&ne===sl.e)delete DB.exc[k]}
-  save();render()}
+  save();render();toast(g.rs?tr('تغيّرت المدة','Length changed'):tr('نُقلت','Moved'),[[tr('تراجع','Undo'),()=>undo(false)]])}
 document.addEventListener('pointerup',gEnd);document.addEventListener('pointercancel',gEnd);
 
 /* ---------- task editor ---------- */
@@ -588,6 +589,7 @@ document.addEventListener('click',e=>{const g=x=>e.target.closest(x);let n;
   if(g('#lng')){UI.lang=UI.lang==='ar'?'en':'ar';POP=null;uiSave();render();return}
   if(g('#thm')){UI.theme=UI.theme==='dark'?'light':'dark';uiSave();render();return}
   if(g('#newt')||g('#newt2')){POP=null;pop();editTask(null,UI.zoom==='week'?{s:UI.anchor>=satOf(today())&&UI.anchor<=add(satOf(today()),6)?today():UI.anchor}:{});return}
+  if(g('#und')){undo(false);return}
   if(g('#brf')){showBrief();return}
   if(g('#imp')||g('#imp2')){$('#fImp').click();return}
   if(g('#ics')){calendar();return}
