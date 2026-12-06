@@ -1,4 +1,6 @@
-# Organize 1.4.0
+# Organize 2.0.0
+
+تطبيق تنظيم الوقت من مجموعة Studio، مبني على Studio Core 1.5.1 (`../Studio-core/1/`): التقويم بطاقة عمل بعرض الشاشة، وبطاقة البداية للتصنيفات واللقاءات المتكررة والمزامنة، وبطاقة الخصائص للمهمة أو اللقاء المحدد (أو موجز اليوم)، وشريط الأدوات أسفل الوسط. البيانات ومفاتيح التخزين والوارد من Claude وتقويم آبل كما هي منذ 1.x.
 
 تطبيق تنظيم الوقت من مجموعة Studio. شاشة واحدة هي التقويم، وكل مهمة شريط يمتلئ كلما أنجزت مهامه الفرعية.
 
@@ -69,7 +71,7 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
   - `{"op":"series","series":{id,ar,en,slots:[{id,d(0=Sat..6=Fri),s,e,from?,until?}]}}` and `{"op":"deleteSeries","id":..}`
   - `{"op":"cancel"|"restore","key":"seriesId|slotId|YYYY-MM-DD"}` and `{"op":"remove","key":..}` (deletes that one meeting from every view; the series stays)
   - `{"op":"move","key":..,"date":..,"s":..,"e":..}` and `{"op":"future","key":..,"date":..,"s":..,"e":..}`
-  - `{"op":"cat","cat":{id,ar,en,c(0-9)}}`
+  - `{"op":"cat","cat":{id,ar,en,c(0-9)}}` and `{"op":"catOrder","ids":[catId,…]}` (order of the categories)
 - Hours are decimals, so 13.5 means 13:30. Dates are `YYYY-MM-DD`. Assessment stage subtasks have ids `st0` to `st4`.
 - A plain data file `{format:1,cats,series,tasks,exc}` can also be imported by hand; items merge by `id`.
 
@@ -77,21 +79,22 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 
 | المفتاح | العمل |
 |---|---|
-| ← → | الفترة السابقة والتالية |
-| T | اليوم |
+| ← → | الفترة السابقة والتالية (في الأسبوع: اسحب الساعات جانبيًا للتنقل يومًا بيوم) |
+| T | اليوم أول عمود؛ مرة ثانية: الأسبوع كاملًا من السبت |
 | W · M · Y | أسبوع · شهر · سنة |
 | N | مهمة جديدة |
 | B | موجز اليوم |
-| C | إظهار التصنيفات وإخفاؤها |
+| C | تعديل التصنيفات (الأسماء، الألوان، الترتيب، الحذف) |
 | R | المساقات واللقاءات المتكررة |
 | I | استيراد ملف |
 | U | تحديث صندوق Claude الآن |
 | , | الإعدادات |
-| D | الوضع الليلي |
-| L | تبديل اللغة |
+| D | المظهر (مشترك لكل تطبيقات Studio) |
+| L | اللغة (مشتركة لكل تطبيقات Studio) |
 | ⌘Z · ⇧⌘Z | تراجع · إعادة (لأي تعديل، حتى 60 خطوة) |
 | ? | قائمة الاختصارات |
-| Esc | إغلاق النوافذ |
+| ⌘\\ | إخفاء اللوحات |
+| Esc | إلغاء التحديد، وإغلاق النوافذ |
 
 تعمل مع لوحة المفاتيح العربية أيضًا، ولا تعمل أثناء الكتابة في حقل.
 
