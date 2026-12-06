@@ -1,15 +1,15 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organize"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ececeb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Organize</title>
 <script>/* first run on Studio Core: carry language and theme over from Organize 1.x */try{if(!localStorage.getItem('studio-ui')){var o=JSON.parse(localStorage.getItem('organize-ui')||'{}');if(o.lang||o.theme)localStorage.setItem('studio-ui',JSON.stringify({lang:o.lang==='en'?'en':'ar',theme:o.theme==='dark'?'dark':'light'}))}}catch(e){}</script>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.6.3">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.7.0">
 <style>
 /* Organize 2 — the calendar on Studio Core (floating cards over a fixed workspace).
    Workspace: the calendar card (#wcard) the full width of the screen, between the top band and the toolbar.
    Start card: categories, recurring meetings, sync. End card: actions + properties of the selection (or today's brief).
    Data, storage, the Claude inbox and the Apple Calendar link are the same as Organize 1.x; only the interface moved. */
 :root{--meet:#e7e7e5;--PX:46px;--TC:52px;
---c0:#c9d5e6;--c0d:#5a7396;--c1:#d3e3d3;--c1d:#4f8358;--c2:#ecd8dc;--c2d:#9a5866;--c3:#efe2c8;--c3d:#a37b2e;--c4:#ddd6ea;--c4d:#6e5d93;--c5:#d5e6e6;--c5d:#3f8585;--c6:#f0d9c8;--c6d:#a4613a;--c7:#dfe3c7;--c7d:#6f7a2f;--c8:#e3d5e6;--c8d:#8a5a91;--c9:#d9dde3;--c9d:#5c6470}
+}
 :root[data-theme=dark]{--meet:#38383c;
---c0:#3a4658;--c0d:#8fb0dd;--c1:#344536;--c1d:#7fc28b;--c2:#4c383d;--c2d:#e09aa8;--c3:#4b4233;--c3d:#e0b866;--c4:#403a4f;--c4d:#b4a2e0;--c5:#334748;--c5d:#7ccaca;--c6:#4d3b30;--c6d:#e3a27a;--c7:#3f4330;--c7d:#bccb72;--c8:#46394a;--c8d:#d1a0d8;--c9:#3a3d42;--c9d:#a9b1bd}
+}
 .sp{flex:1}
 .wrapc{display:flex;flex-direction:column}
 [dir=rtl] .flip svg.i,[dir=rtl] svg.i.flip{transform:scaleX(-1)}
@@ -182,12 +182,12 @@
   <div class="s-float s-be"><div class="s-info" id="s-ver"></div></div>
 </div>
 <input type="file" id="fImp" accept=".json,application/json">
-<script src="../Studio-core/1/icons.js?v=1.6.3"></script>
-<script src="../Studio-core/1/studio.js?v=1.6.3"></script>
+<script src="../Studio-core/1/icons.js?v=1.7.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.7.0"></script>
 <script>
 'use strict';
 {
-const APP_VER='2.0.9';
+const APP_VER='2.1.0';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -301,7 +301,7 @@ async function saveFile(name,blob){let file=null;try{file=new File([blob],name,{
 
 /* ---------- bars ---------- */
 const isSel=(kind,id)=>SEL&&SEL[kind]===id;
-const bar=(t,small)=>{const p=pct(t),c=col(t);return `<button class="bar${isSel('t',t.id)?' sel':''}" data-tid="${t.id}" style="background:var(--c${c})"><span class="fill" style="width:${p}%;background:var(--c${c}d)"></span>${small?'':`<span class="lab"><span>${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t)||tr('بلا عنوان','Untitled'))}</span><span class="pc">${p}%</span></span>`}</button>`};
+const bar=(t,small)=>{const p=pct(t),c=col(t);return `<button class="bar${isSel('t',t.id)?' sel':''}" data-tid="${t.id}" style="background:${S$.tint(c,24)}"><span class="fill" style="width:${p}%;background:${S$.tint(c,60)}"></span>${small?'':`<span class="lab"><span>${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t)||tr('بلا عنوان','Untitled'))}</span><span class="pc">${p}%</span></span>`}</button>`};
 
 /* ---------- views ---------- */
 function week(){const s0=UI.ws,a0=add(s0,-NB),days=[...Array(7+2*NB)].map((_,i)=>add(a0,i)),z0=days[days.length-1],T=today();
@@ -357,7 +357,7 @@ function renderInfo(){const[s0,e0]=range(),T=today(),inP=VT().filter(t=>t.s<=e0&
 /* ---------- start card: categories, recurring meetings, sync ---------- */
 function renderNav(){const b=$('#navBody');if(!b)return;const g=DB.set.gh,hid=Object.values(UI.hide).some(Boolean)||UI.hideM;
   const sec=(k,title,actions,body)=>`<div class="s-sec${S$.secFolded('org-'+k)?' min':''}" data-sec="org-${k}"><div class="s-st"><span class="n">${title}</span>${actions}<button class="s-btn" data-s="secfold" data-ic="chevron-up" data-tk="collapse"></button></div>${body}</div>`;
-  const cats=DB.cats.map(c=>`<button class="s-li${UI.hide[c.id]?' off':''}" data-cat="${esc(c.id)}"><i class="sw" style="background:var(--c${c.c}d)"></i><span class="l">${esc(nm(c))}</span><span class="n">${DB.tasks.filter(x=>x.cat===c.id).length}</span><span class="s-btn" data-ic="${UI.hide[c.id]?'eye-off':'eye'}"></span></button>`).join('')+
+  const cats=DB.cats.map(c=>`<button class="s-li${UI.hide[c.id]?' off':''}" data-cat="${esc(c.id)}"><i class="sw" style="background:${S$.color(c.c)}"></i><span class="l">${esc(nm(c))}</span><span class="n">${DB.tasks.filter(x=>x.cat===c.id).length}</span><span class="s-btn" data-ic="${UI.hide[c.id]?'eye-off':'eye'}"></span></button>`).join('')+
     `<button class="s-li${UI.hideM?' off':''}" data-catm="1"><i class="sw" style="background:var(--meet);box-shadow:inset 0 0 0 1px var(--line2)"></i><span class="l">${tr('اللقاءات المتكررة','Recurring meetings')}</span><span class="s-btn" data-ic="${UI.hideM?'eye-off':'eye'}"></span></button>`;
   const days=s=>s.slots.filter(y=>!y.until||y.until>=today()).map(y=>`${tr(...DAYS[y.d])} ${hm(y.s)}`).join(tr('، ',', '));
   const sers=DB.series.map(s=>`<button class="s-li two" data-ser="${esc(s.id)}"><span class="s-btn" data-ic="repeat" style="width:16px;height:20px"></span><span class="l">${esc(nm(s))}<br><span class="badge">${esc(days(s))}</span></span></button>`).join('')||`<div class="s-hint">${tr('لا لقاءات متكررة بعد.','No recurring meetings yet.')}</div>`;
@@ -381,9 +381,9 @@ function subList(arr,owner){const done=arr.filter(x=>x.done).length;
   <div class="s-row"><label class="s-field s-fill"><input id="pAddSub" autocomplete="off" placeholder="${tr('مهمة فرعية جديدة','New subtask')}" dir="auto"></label><button class="s-btn f" id="pAddSubB" data-ic="plus" data-tk="addSub"></button></div>`}
 function propsHTML(){
   if(SEL&&SEL.t){const t=DB.tasks.find(x=>x.id===SEL.t);if(!t){SEL=null;return propsHTML()}const p=pct(t),c=col(t),cat=catOf(t.cat),n=(t.subs||[]).length,dn=(t.subs||[]).filter(x=>x.done).length;
-    return sec('task',`<span style="color:var(--c${c}d)">${esc(nm(cat))}</span>${t.kind==='assess'?' · '+tr('تقييم','Assessment'):''}`,`<button class="s-btn bad" id="pDel" data-ic="trash-2" data-tk="delTask"></button>`,
+    return sec('task',`<span style="color:${S$.shade(c)}">${esc(nm(cat))}</span>${t.kind==='assess'?' · '+tr('تقييم','Assessment'):''}`,`<button class="s-btn bad" id="pDel" data-ic="trash-2" data-tk="delTask"></button>`,
         fld('',`<input id="pAr" value="${esc(t.ar)}" placeholder="${tr('العنوان','Title')}" dir="rtl" autocomplete="off">`)+fld('EN',`<input id="pEn" value="${esc(t.en===t.ar?'':t.en)}" placeholder="${esc(enOf(t.ar)||'English')}" dir="ltr" autocomplete="off">`)+
-        `<div class="s-grid"><button class="s-sel c2" id="pCat"><i class="sw" style="background:var(--c${c}d)"></i><span class="v">${esc(nm(cat))}</span>${ic('chevron-down')}</button><span></span></div>`+
+        `<div class="s-grid"><button class="s-sel c2" id="pCat"><i class="sw" style="background:${S$.color(c)}"></i><span class="v">${esc(nm(cat))}</span>${ic('chevron-down')}</button><span></span></div>`+
         `<div class="s-seg" id="pKind"><button data-v="task" class="${t.kind!=='assess'?'on':''}">${tr('مهمة أو جلسة','Task or session')}</button><button data-v="assess" class="${t.kind==='assess'?'on':''}">${tr('تقييم (5 مراحل)','Assessment')}</button></div>`+
         (t.kind==='assess'?fld(tr('التسليمات','Submissions'),`<input id="pN" type="number" inputmode="numeric" value="${+t.n||''}">`):''))+
       sec('when',tr('الوقت','When'),'',
@@ -392,7 +392,7 @@ function propsHTML(){
         (t.time?`<div class="s-grid">${fld(tr('من','From'),`<select id="pF">${timeOpts(t.time[0])}</select>`)}${fld(tr('إلى','To'),`<select id="pT">${timeOpts(t.time[1])}</select>`)}<span></span></div>`:'')+
         `<button class="tog${t.main?' on':''}" id="pMain"><span class="chk">${t.main?ic('check'):''}</span>${tr('مهمة رئيسية (تظهر في عرض السنة)','Main task (shown in the year view)')}</button>`+
         `<button class="tog${t.confirm?' on':''}" id="pConf"><span class="chk">${t.confirm?ic('check'):''}</span>${tr('بحاجة إلى تأكيد','Needs confirming')}</button>`)+
-      sec('subs',`${tr('المهام الفرعية','Subtasks')} <span class="badge">${dn}/${n} · ${p}%</span>`,'',`<div class="big" style="background:var(--c${c})"><i style="width:${p}%;background:var(--c${c}d)"></i></div>`+subList(t.subs||[],'t'))+
+      sec('subs',`${tr('المهام الفرعية','Subtasks')} <span class="badge">${dn}/${n} · ${p}%</span>`,'',`<div class="big" style="background:${S$.tint(c,24)}"><i style="width:${p}%;background:${S$.tint(c,60)}"></i></div>`+subList(t.subs||[],'t'))+
       sec('note',tr('ملاحظة','Note'),'',`<textarea class="s-text sm" id="pNote" dir="auto">${esc(t.note||'')}</textarea>`)}
   if(SEL&&SEL.k){const o=occAt(SEL.k);if(!o){SEL=null;return propsHTML()}const sb=DB.osub[SEL.k]||[];
     const times=o.ser.slots.filter(x=>!x.until||x.until>=today()).map(x=>`${tr(...DAYS[x.d])} ${hm(x.s)}`).join(tr('، ',', '));
@@ -425,8 +425,8 @@ function briefHTML(){const d=today(),b=briefData(d);
   return sec('bhead',`${ic('sunrise')} ${tr('موجز اليوم','Today')}`,'',`<div style="font-weight:600">${fdate(d,{weekday:'long',day:'numeric',month:'long'})}</div>`+(b.main?`<div class="mainbox" data-go-t="${b.main.id}"><small>${tr('المهمة الرئيسية','Main task')}</small>${esc(nm(b.main))}</div>`:'')+(empty?`<div class="s-hint">${tr('لا شيء مجدول اليوم.','Nothing scheduled today.')}</div>`:''))+
     part('bm',tr('اللقاءات','Meetings'),b.meets.map(o=>row(`data-go-k="${esc(o.k)}"`,`${hm(o.s)}–${hm(o.e)}`,esc(nm(o.ser)))))+
     part('bs',tr('الجلسات','Sessions'),b.sess.map(t=>row(`data-go-t="${t.id}"`,`${hm(t.time[0])}–${hm(t.time[1])}`,`${esc(nm(t))} · ${pct(t)}%`)))+
-    part('bd',tr('مستحق اليوم','Due today'),b.due.map(x=>row(`data-go-t="${x.t.id}"`,'',`<i class="sw" style="display:inline-block;vertical-align:-2px;background:var(--c${col(x.t)}d)"></i> ${esc(x.txt)}`)))+
-    part('bsp',tr('جارية اليوم','Running today'),b.span.map(t=>row(`data-go-t="${t.id}"`,`${tr('حتى','until')} ${fdate(t.e)}`,`<i class="sw" style="display:inline-block;vertical-align:-2px;background:var(--c${col(t)}d)"></i> ${esc(nm(t))} · ${pct(t)}%`)))+
+    part('bd',tr('مستحق اليوم','Due today'),b.due.map(x=>row(`data-go-t="${x.t.id}"`,'',`<i class="sw" style="display:inline-block;vertical-align:-2px;background:${S$.color(col(x.t))}"></i> ${esc(x.txt)}`)))+
+    part('bsp',tr('جارية اليوم','Running today'),b.span.map(t=>row(`data-go-t="${t.id}"`,`${tr('حتى','until')} ${fdate(t.e)}`,`<i class="sw" style="display:inline-block;vertical-align:-2px;background:${S$.color(col(t))}"></i> ${esc(nm(t))} · ${pct(t)}%`)))+
     part('bl',tr('متأخر','Overdue'),b.late.map(t=>row(`data-go-t="${t.id}"`,fdate(t.e),`${esc(nm(t))} · ${pct(t)}%`,'late')))}
 
 /* the properties card: every change is saved at once (with undo) */
@@ -437,7 +437,7 @@ function wireProps(b){const T=SEL&&SEL.t&&DB.tasks.find(x=>x.id===SEL.t);const o
     on('pAr','input',e=>{syncEn(T,e.target.value.trim()||'');const en=$('#pEn',b);if(en)en.placeholder=enOf(T.ar)||'English';renderView()});
     on('pAr','change',()=>{T._new=false;done(false)});
     on('pEn','change',e=>{const v=e.target.value.trim();T.en=v||enOf(T.ar);done(false)});
-    on('pCat','click',e=>S$.select(e.currentTarget,DB.cats.map(c=>({v:c.id,t:nm(c),sw:`var(--c${c.c}d)`})),T.cat,v=>{T.cat=v;UI.lastCat=v;done()}));
+    on('pCat','click',e=>S$.select(e.currentTarget,DB.cats.map(c=>({v:c.id,t:nm(c),sw:`${S$.color(c.c)}`})),T.cat,v=>{T.cat=v;UI.lastCat=v;done()}));
     on('pKind','change',e=>{const kind=e.detail.value;if(kind==='assess'){if(T.kind!=='assess'||!(T.subs||[]).some(s=>/^st\d/.test(s.id)))T.subs=[...stagesFor(T),...(T.subs||[])]}T.kind=kind;done()});
     on('pN','change',e=>{T.n=+e.target.value||0;restage(T);done()});
     on('pS','change',e=>{const v=e.target.value;if(!v)return;const len=diff(T.s,T.e);T.s=v;T.e=T.time?v:(T.e<v?add(v,Math.max(0,len)):T.e);restage(T);done()});
@@ -547,7 +547,7 @@ function editSeries(focusId){let cur=focusId||null;
 function editCats(){S$.sheet({title:t('catsEd'),body:'<div class="dl" id="cB"></div>',foot:`<button class="s-btn w" id="cAdd">${ic('plus')}<span>${tr('تصنيف جديد','New category')}</span></button><span class="sp"></span><button class="s-btn w dark" id="cOk">${tr('تم','Done')}</button>`,onOpen:d=>{
   const box=$('#cB',d);
   const collect=()=>$$('[data-ci]',d).forEach(r=>{const c=DB.cats.find(x=>x.id===r.dataset.ci);if(!c)return;const ar=r.querySelector('[data-k="ar"]').value.trim(),en=r.querySelector('[data-k="en"]').value.trim();if(ar)syncEn(c,ar);c.en=en||c.en||enOf(c.ar)});
-  const draw=()=>{box.innerHTML=`<div id="cL">${DB.cats.map(c=>`<div class="crow" data-ci="${esc(c.id)}"><span class="s-btn hand" data-ic="grip-vertical" data-hand></span><button class="sw" data-cc="${esc(c.id)}" style="width:24px;height:24px;border-radius:6px;background:var(--c${c.c}d)" aria-label="${tr('اللون','Colour')}"></button>${fld('',`<input data-k="ar" value="${esc(c.ar)}" placeholder="${tr('بالعربية','Arabic')}" dir="rtl">`)}${fld('',`<input data-k="en" value="${esc(c.en===c.ar?'':c.en)}" placeholder="${esc(enOf(c.ar)||'English')}" dir="ltr">`)}<button class="s-btn" data-cd="${esc(c.id)}">${ic('trash-2')}</button></div>`).join('')}</div>
+  const draw=()=>{box.innerHTML=`<div id="cL">${DB.cats.map(c=>`<div class="crow" data-ci="${esc(c.id)}"><span class="s-btn hand" data-ic="grip-vertical" data-hand></span><button class="sw" data-cc="${esc(c.id)}" style="width:24px;height:24px;border-radius:6px;background:${S$.color(c.c)}" aria-label="${tr('اللون','Colour')}"></button>${fld('',`<input data-k="ar" value="${esc(c.ar)}" placeholder="${tr('بالعربية','Arabic')}" dir="rtl">`)}${fld('',`<input data-k="en" value="${esc(c.en===c.ar?'':c.en)}" placeholder="${esc(enOf(c.ar)||'English')}" dir="ltr">`)}<button class="s-btn" data-cd="${esc(c.id)}">${ic('trash-2')}</button></div>`).join('')}</div>
     <div class="s-hint">${tr('اسحب المقبض لتغيير الترتيب، واضغط اللون لتغييره. الاسم الإنجليزي يُكتب تلقائيًا من العربي، ويمكنك تعديله.','Drag the handle to reorder; tap a colour to change it. The English name is filled in from the Arabic; you can change it.')}</div>`;S$.icons(box);
     $$('input[data-k="ar"]',box).forEach(i=>i.addEventListener('input',()=>{const en=i.closest('.crow').querySelector('[data-k="en"]');en.placeholder=enOf(i.value)||'English'}))};
   /* reorder: hold the handle and drag */
@@ -558,14 +558,14 @@ function editCats(){S$.sheet({title:t('catsEd'),body:'<div class="dl" id="cB"></
   box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
   d.addEventListener('touchmove',e=>{if(R)e.preventDefault()},{passive:false});
   d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.cc){collect();const c=DB.cats.find(x=>x.id===b.dataset.cc);c.c=(c.c+1)%10;save();draw();render();return}
+    if(b.dataset.cc){collect();const c=DB.cats.find(x=>x.id===b.dataset.cc);S$.pickColor(b,c.c,v=>{c.c=v;save();draw();render()});return}
     if(b.dataset.cd){collect();const c=DB.cats.find(x=>x.id===b.dataset.cd),others=DB.cats.filter(x=>x!==c),n=DB.tasks.filter(x=>x.cat===c.id).length;
       if(!others.length){S$.toast(tr('يجب أن يبقى تصنيف واحد على الأقل','Keep at least one category'));return}
       const gone=()=>{DB.cats=others;delete UI.hide[c.id];uiSave();save();draw();render();S$.toast(tr('حُذف التصنيف','Category deleted'),[[tr('تراجع','Undo'),()=>{undo(false);S$.closeSheet()}]])};
       if(!n){gone();return}
       /* the user chooses: move its tasks to another category, or delete them */
-      S$.pop(b,[...others.map(o=>({t:tr('انقل مهامه ('+n+') إلى: ','Move its '+n+' tasks to: ')+nm(o),sw:`var(--c${o.c}d)`,act:()=>{DB.tasks.forEach(x=>{if(x.cat===c.id)x.cat=o.id});gone()}})),'-',{t:tr('احذف مهامه ('+n+')','Delete its '+n+' tasks'),ic:'trash-2',bad:true,act:()=>{DB.tasks=DB.tasks.filter(x=>x.cat!==c.id);if(SEL&&SEL.t&&!DB.tasks.some(x=>x.id===SEL.t))SEL=null;gone()}}]);return}});
-  $('#cAdd',d.parentElement).onclick=()=>{collect();DB.cats.push({id:uid(),ar:'',en:'',c:DB.cats.length%10});draw();const L=$$('input[data-k="ar"]',d);if(L.length)L[L.length-1].focus()};
+      S$.pop(b,[...others.map(o=>({t:tr('انقل مهامه ('+n+') إلى: ','Move its '+n+' tasks to: ')+nm(o),sw:`${S$.color(o.c)}`,act:()=>{DB.tasks.forEach(x=>{if(x.cat===c.id)x.cat=o.id});gone()}})),'-',{t:tr('احذف مهامه ('+n+')','Delete its '+n+' tasks'),ic:'trash-2',bad:true,act:()=>{DB.tasks=DB.tasks.filter(x=>x.cat!==c.id);if(SEL&&SEL.t&&!DB.tasks.some(x=>x.id===SEL.t))SEL=null;gone()}}]);return}});
+  $('#cAdd',d.parentElement).onclick=()=>{collect();DB.cats.push({id:uid(),ar:'',en:'',c:S$.palette[DB.cats.length%S$.palette.length].k});draw();const L=$$('input[data-k="ar"]',d);if(L.length)L[L.length-1].focus()};
   $('#cOk',d.parentElement).onclick=()=>{collect();DB.cats=DB.cats.filter(c=>(c.ar||c.en)||DB.tasks.some(x=>x.cat===c.id));DB.cats.forEach(c=>{if(!c.ar&&c.en)c.ar=c.en;if(!c.en&&c.ar)c.en=enOf(c.ar)});save();S$.closeSheet();render()};
   d.addEventListener('change',e=>{if(e.target.matches('input[data-k]')){collect();save(false);renderNav()}});
   draw()}})}
