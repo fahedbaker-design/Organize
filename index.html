@@ -86,6 +86,57 @@
 .gt .gap{border-top:1px solid var(--line)}
 .gt .f0{border-top:0}
 
+/* academic dates: a band under the day names, light hatching on the days of a period */
+.arow .ac{height:22px;border-inline-start:1px solid var(--line);font-size:var(--fs);font-weight:600;color:var(--ink2);white-space:nowrap;padding:0 6px;display:flex;align-items:center;gap:6px;position:relative;min-width:0}
+.arow .ac.on{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.arow .ac span{cursor:pointer;position:relative;z-index:1}
+.ac span.one::before,.mac.one::before{content:'◆ '}
+.hcol.acad,.mc.acad,.owk.acad{background-image:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--ink) 5%,transparent) 7px 8px)}
+/* month: a real month grid — day number, academic label, up to 3 items, multi-day bars (2 rows), and the day's load line */
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mh>div{padding:10px 8px;font-size:var(--fs);font-weight:600;color:var(--ink3);border-inline-start:1px solid var(--line)}
+.mw{display:grid;min-height:100%}
+.mrow{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mc{position:relative;border-inline-start:1px solid var(--line);padding:4px 4px 10px;min-width:0;cursor:pointer;overflow:hidden}
+.mc.out{background-color:color-mix(in srgb,var(--ink) 3%,transparent)}.mc.out .mt b{color:var(--ink3)}
+.mc.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.mt{height:20px;display:flex;align-items:center;gap:6px;min-width:0}
+.mt b{font-size:var(--f);font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.mc.today .mt b{background:var(--on);color:var(--onink);border-radius:10px;padding:0 7px}
+.mac{font-size:var(--fs);color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi{display:flex;flex-direction:column;gap:2px}
+.chip{display:flex;align-items:center;gap:4px;border:0;background:transparent;padding:1px 2px;font-size:var(--fs);text-align:start;min-width:0;border-radius:4px;color:var(--ink);cursor:pointer}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .sw{width:8px;height:8px;border-radius:50%}
+.chip.ms{font-weight:600}.chip.ms::after{content:'◆';font-size:var(--fs);margin-inline-start:auto;color:var(--ink3)}
+.chip.late{color:var(--bad)}
+.more{font-size:var(--fs);color:var(--ink3);padding:0 2px}
+.mbar{position:absolute;height:18px;border:0;border-radius:4px;padding:0 6px;font-size:var(--fs);font-weight:600;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink);cursor:pointer}
+.mbar.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.ld{position:absolute;bottom:4px;inset-inline-start:4px;height:3px;border-radius:2px;max-width:calc(100% - 8px)}
+.ld.lo,.owk.lo .obar i{background:color-mix(in srgb,var(--acc) 35%,transparent)}.ld.mid,.owk.mid .obar i{background:var(--acc)}.ld.hi,.owk.hi .obar i{background:var(--bad)}
+/* ahead: countdown cards, the load of the coming weeks, every milestone by week */
+.op{padding:16px;display:flex;flex-direction:column;gap:12px}
+.oh2{font-size:var(--fl);font-weight:600;display:flex;align-items:center;gap:4px;margin-top:4px}
+.ocs{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.oc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:12px;border-radius:var(--rb);border:1px solid var(--line);background:var(--card);text-align:start;cursor:pointer;color:var(--ink);min-width:0}
+.oc .onum{font-size:var(--fh);font-weight:700;font-variant-numeric:tabular-nums}.oc .onum small{font-size:var(--fs);font-weight:600;color:var(--ink3);margin-inline-start:4px}
+.oc.risk{border-color:var(--bad)}.oc.risk .onum{color:var(--bad)}
+.oc .ot{display:flex;gap:6px;align-items:baseline;font-weight:600;font-size:var(--f);line-height:1.35}
+.oc .ot .sw{flex:none;transform:translateY(1px)}
+.oc .od{font-size:var(--fs);color:var(--ink3)}
+.oc .big{height:6px;margin-top:2px}
+.ow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.owk{display:flex;flex-direction:column;align-items:stretch;gap:4px;border:0;background-color:transparent;padding:6px;border-radius:var(--rb);cursor:pointer;color:var(--ink);min-width:0}
+.obar{height:110px;display:flex;align-items:flex-end;background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:6px;overflow:hidden}
+.obar i{width:100%;border-radius:6px}
+.owk>span{font-size:var(--fs);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.owk .oh,.owk .odt{font-weight:600}.owk .odu,.owk .oac{color:var(--ink3)}
+.og{display:flex;flex-direction:column}
+.ogh{font-size:var(--fs);font-weight:600;color:var(--ink3);padding:10px 0 4px;border-bottom:1px solid var(--line)}
+.cd{font-size:var(--fs);font-weight:600;white-space:nowrap;padding-inline:8px}.cd.soon{color:var(--bad)}
+
 /* side cards */
 .sw{width:14px;height:14px;border-radius:4px;flex:none;border:0;padding:0}
 .s-li .sw{margin-inline-start:2px}
@@ -142,7 +193,7 @@
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
       <div class="s-top">
-        <div class="s-tabs" id="tabs"><button data-v="week" data-t="week"></button><button data-v="month" data-t="month"></button><button data-v="year" data-t="year"></button></div>
+        <div class="s-tabs" id="tabs"><button data-v="week" data-t="week"></button><button data-v="month" data-t="month"></button><button data-v="year" data-t="year"></button><button data-v="next" data-t="outlook"></button></div>
         <span class="s-vsep" style="width:1px;align-self:stretch;margin:8px 4px;background:var(--line2)"></span>
         <button class="s-btn" id="prev" data-tk="prev"></button>
         <button class="s-btn" id="tod" data-ic="calendar-1" data-tk="today"></button>
@@ -188,7 +239,7 @@
 <script>
 'use strict';
 {
-const APP_VER='2.2.0';
+const APP_VER='2.3.0';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -208,7 +259,7 @@ const rtl=()=>document.documentElement.dir==='rtl';
 
 /* ---------- strings (tooltips: key = name, keyD = what it does) ---------- */
 const STR={
-  week:['أسبوع','Week'],month:['شهر','Month'],year:['سنة','Year'],
+  week:['أسبوع','Week'],month:['شهر','Month'],year:['سنة','Year'],outlook:['القادم','Ahead'],
   prev:['السابق','Previous'],prevD:['الأسبوع أو الشهر أو السنة التي قبل هذه · ←','The week, month or year before · ←'],
   next:['التالي','Next'],nextD:['الأسبوع أو الشهر أو السنة التي بعد هذه · →','The week, month or year after · →'],
   today:['اليوم','Today'],todayD:['يضع اليوم أول عمود؛ وضغطة ثانية تعيد الأسبوع كاملًا من السبت · T','Puts today in the first column; press again for the full week from Saturday · T'],
@@ -305,14 +356,25 @@ async function saveFile(name,blob){let file=null;try{file=new File([blob],name,{
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 
+/* ---------- academic dates (kind 'acad'), milestones (ms) and the load of a day ---------- */
+const isAcad=t=>t&&t.kind==='acad';
+const acadOn=d=>VT().filter(t=>isAcad(t)&&t.s<=d&&t.e>=d);
+function dayLoad(d){let h=0;for(const o of occ(d,d))if(!o.cancel)h+=o.e-o.s;for(const t of VT())if(t.time&&t.s===d&&!isAcad(t))h+=t.time[1]-t.time[0];return h}
+function dueOn(d){const out=[];for(const t of VT()){if(isAcad(t)||t.main||t.time)continue;if(t.e===d&&pct(t)<100)out.push({t,txt:nm(t),ms:!!t.ms});for(const s of t.subs||[])if(s.due===d&&!s.done)out.push({t,txt:nm(s)+' — '+nm(t)})}return out}
+const msDate=t=>t.time?t.s:t.e;
+const msList=from=>VT().filter(t=>t.ms&&msDate(t)>=from&&(isAcad(t)||pct(t)<100)).map(t=>({t,d:msDate(t)})).sort((a,b)=>a.d.localeCompare(b.d));
+const daysWord=n=>S$.lang()==='en'?(n===1?'day':'days'):(n===1?'يوم':n===2?'يومان':n<=10?'أيام':'يومًا');
+const left=d=>{const n=diff(today(),d);return n<0?tr('فات','past'):n===0?tr('اليوم','today'):n===1?tr('غدًا','tomorrow'):tr(`بعد ${n} ${daysWord(n)}`,`in ${n} days`)};
+
 /* ---------- bars ---------- */
 const isSel=(kind,id)=>SEL&&SEL[kind]===id;
-const bar=(t,small)=>{const p=pct(t),c=col(t);return `<button class="bar${isSel('t',t.id)?' sel':''}" data-tid="${t.id}" style="background:${S$.tint(c,24)}"><span class="fill" style="width:${p}%;background:${S$.tint(c,60)}"></span>${small?'':`<span class="lab"><span>${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t)||tr('بلا عنوان','Untitled'))}</span><span class="pc">${p}%</span></span>`}</button>`};
+const bar=(t,small)=>{const p=pct(t),c=col(t);return `<button class="bar${isSel('t',t.id)?' sel':''}" data-tid="${t.id}" style="background:${S$.tint(c,24)}"><span class="fill" style="width:${p}%;background:${S$.tint(c,60)}"></span>${small?'':`<span class="lab"><span>${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t)||tr('بلا عنوان','Untitled'))}</span>${isAcad(t)?'':`<span class="pc">${p}%</span>`}</span>`}</button>`};
 
 /* ---------- views ---------- */
 function week(){const s0=UI.ws,a0=add(s0,-NB),days=[...Array(7+2*NB)].map((_,i)=>add(a0,i)),z0=days[days.length-1],T=today();
-  const multi=VT().filter(t=>!t.time&&!t.main&&t.s<=z0&&t.e>=a0),oc=occ(a0,z0);
+  const multi=VT().filter(t=>!t.time&&!t.main&&!isAcad(t)&&t.s<=z0&&t.e>=a0),oc=occ(a0,z0),ac=VT().filter(t=>isAcad(t)&&t.s<=z0&&t.e>=a0),acP=d=>ac.some(t=>t.s!==t.e&&t.s<=d&&t.e>=d);
   const head=`<div class="wrow"><div class="tc"></div><div class="vp"><div class="trk">${days.map(d=>`<div class="dh ${d===T?'today':''}"><span class="wd">${tr(...DAYS[wd(d)])}</span><b>${D(d).getDate()}</b></div>`).join('')}</div></div></div>`+
+    (ac.length?`<div class="wrow arow"><div class="tc"></div><div class="vp"><div class="trk">${days.map(d=>{const l=ac.filter(t=>t.s<=d&&t.e>=d);return `<div class="ac${l.some(t=>t.s!==t.e)?' on':''}">${l.filter(t=>t.s===d||t.s===t.e||wd(d)===0||d===UI.ws).map(t=>`<span data-tid="${t.id}" class="${t.s===t.e?'one':''}">${esc(nm(t))}</span>`).join('')}</div>`}).join('')}</div></div></div>`:'')+
     (multi.length?`<div class="wrow lrow"><div class="tc lanelab">${tr('ممتدة','Multi-day')}</div><div class="vp"><div class="trk lane">${multi.sort((x,y)=>x.s.localeCompare(y.s)).map(t=>{const a=Math.max(0,diff(a0,t.s)),b=Math.min(days.length-1,diff(a0,t.e));return `<div style="grid-column:${a+1}/${b+2}">${bar(t)}</div>`}).join('')}</div></div></div>`:'');
   const now=new Date(),nh=now.getHours()+now.getMinutes()/60,H=(H1-H0)*PX-1;
   let body=`<div class="wrow"><div class="tc tcol" style="height:${H}px">${[...Array(H1-H0)].map((_,i)=>i?`<div class="tl" style="top:${i*PX}px">${H0+i}:00</div>`:'').join('')}</div><div class="vp"><div class="trk">`;
@@ -320,21 +382,45 @@ function week(){const s0=UI.ws,a0=add(s0,-NB),days=[...Array(7+2*NB)].map((_,i)=
     let cl=[],end=-1,ln=[];const fin=()=>{const n=ln.length;cl.forEach(x=>x.n=n);cl=[];ln=[]};
     for(const x of it){if(x.s>=end)fin();let l=ln.findIndex(v=>v<=x.s);if(l<0){l=ln.length;ln.push(0)}ln[l]=x.e;x.l=l;cl.push(x);end=Math.max(end,x.e)}fin();
     const pos=x=>`top:${(x.s-H0)*PX}px;height:${Math.max(18,(x.e-x.s)*PX-2)}px;inset-inline-start:calc(${x.l/x.n*100}% + 3px);width:calc(${100/x.n}% - 6px)`;
-    return `<div class="hcol ${d===T?'today':''}" data-date="${d}" style="height:${H}px">${d===T&&nh>=H0&&nh<H1?`<div class="now" style="top:${(nh-H0)*PX}px"></div>`:''}`+it.map(x=>{if(x.o){const o=x.o,sb=DB.osub[o.k]||[];return `<div class="blk${isSel('k',o.k)?' sel':''}" data-k="${esc(o.k)}" style="${pos(x)}"><div class="meet ${o.cancel?'cancel':''} ${o.moved?'moved':''}"><b>${esc(nm(o.ser))}</b>${hm(o.s)}–${hm(o.e)}${o.cancel?` · ${tr('ملغى','cancelled')}`:''}${sb.length?` · ${sb.filter(y=>y.done).length}/${sb.length}`:''}</div>${o.cancel?'':'<i class="grip"></i>'}</div>`}
+    return `<div class="hcol ${d===T?'today':''}${acP(d)?' acad':''}" data-date="${d}" style="height:${H}px">${d===T&&nh>=H0&&nh<H1?`<div class="now" style="top:${(nh-H0)*PX}px"></div>`:''}`+it.map(x=>{if(x.o){const o=x.o,sb=DB.osub[o.k]||[];return `<div class="blk${isSel('k',o.k)?' sel':''}" data-k="${esc(o.k)}" style="${pos(x)}"><div class="meet ${o.cancel?'cancel':''} ${o.moved?'moved':''}"><b>${esc(nm(o.ser))}</b>${hm(o.s)}–${hm(o.e)}${o.cancel?` · ${tr('ملغى','cancelled')}`:''}${sb.length?` · ${sb.filter(y=>y.done).length}/${sb.length}`:''}</div>${o.cancel?'':'<i class="grip"></i>'}</div>`}
       return `<div class="blk" data-tk2="${x.t.id}" style="${pos(x)}">${bar(x.t)}<i class="grip"></i></div>`}).join('')+`</div>`}).join('');
   return [head,body+`</div></div></div>`]}
 function gantt(cols,headCells,rows,span){let h=`<div class="gt" style="${cols}"><div class="h" style="border:0"></div>${headCells}</div>`,hb=`<div class="gt" style="${cols}">`;
   rows.forEach((t,i)=>{const[a1,b1,n,small]=span(t),f=i?'':' f0';hb+=`<div class="nm${f}${isSel('t',t.id)?' sel':''}" data-tid="${t.id}">${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t))}</div>${a1?`<div class="gap${f}" style="grid-column:span ${a1}"></div>`:''}<div class="cell${f}" style="grid-column:span ${b1-a1+1}">${bar(t,small)}</div>${b1<n-1?`<div class="gap${f}" style="grid-column:span ${n-1-b1}"></div>`:''}`});
   if(!rows.length)hb+=`<div class="empty" style="grid-column:1/-1;height:200px">${tr('لا مهام في هذه الفترة','No tasks in this period')}</div>`;
   return [h,hb+`</div>`]}
-function month(){const a=D(UI.anchor),m0=iso(new Date(a.getFullYear(),a.getMonth(),1)),n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),m1=add(m0,n-1),T=today();
-  const rows=VT().filter(t=>t.s<=m1&&t.e>=m0).sort((x,y)=>(x.main?1:0)-(y.main?1:0)||x.s.localeCompare(y.s));let hc='',d=m0;
-  while(d<=m1){const len=Math.min(diff(d,add(satOf(d),6)),diff(d,m1))+1;hc+=`<div class="h link ${T>=d&&T<=add(d,len-1)?'cur':''}" data-wk="${d}" style="grid-column:span ${len}">${D(d).getDate()}–${D(add(d,len-1)).getDate()}</div>`;d=add(d,len)}
-  return gantt(`grid-template-columns:200px repeat(${n},minmax(0,1fr))`,hc,rows,t=>{const a1=Math.max(0,diff(m0,t.s)),b1=Math.min(n-1,diff(m0,t.e));return[a1,b1,n,b1-a1<4]})}
+function month(){const a=D(UI.anchor),m0=iso(new Date(a.getFullYear(),a.getMonth(),1)),m1=iso(new Date(a.getFullYear(),a.getMonth()+1,0)),g0=satOf(m0),T=today();
+  const nW=Math.ceil((diff(g0,m1)+1)/7),wk=[...Array(nW)].map((_,i)=>add(g0,7*i));
+  const head=`<div class="mg mh">${[...Array(7)].map((_,i)=>`<div>${tr(...DAYS[i])}</div>`).join('')}</div>`;
+  const multi=VT().filter(t=>!t.time&&!t.main&&!isAcad(t)&&t.s!==t.e);
+  const body=`<div class="mw" style="grid-template-rows:repeat(${nW},minmax(118px,1fr))">${wk.map(w0=>{const w1=add(w0,6),ws=multi.filter(t=>t.s<=w1&&t.e>=w0).sort((x,y)=>x.s.localeCompare(y.s)||y.e.localeCompare(x.e)),lanes=[[],[]],extra=Array(7).fill(0);let bars='';
+      for(const t of ws){const a1=Math.max(0,diff(w0,t.s)),b1=Math.min(6,diff(w0,t.e)),l=lanes.findIndex(L=>L.every(([p,q])=>b1<p||a1>q));if(l<0){for(let k=a1;k<=b1;k++)extra[k]++;continue}lanes[l].push([a1,b1]);
+        bars+=`<button class="mbar${isSel('t',t.id)?' sel':''}" data-tid="${t.id}" style="inset-inline-start:calc(${a1} * 100% / 7 + 3px);width:calc(${b1-a1+1} * 100% / 7 - 6px);top:${26+l*20}px;background:${S$.tint(col(t),30)}">${esc(nm(t))}</button>`}
+      const used=lanes.filter(L=>L.length).length;
+      return `<div class="mrow">${[...Array(7)].map((_,i)=>{const d=add(w0,i),ac=acadOn(d),items=dueOn(d),sess=VT().filter(t=>t.time&&t.s===d&&!isAcad(t)).sort((x,y)=>x.time[0]-y.time[0]),h=dayLoad(d);
+          const chips=[...items.filter(x=>x.ms),...sess.map(t=>({t,txt:`${hm(t.time[0])} ${nm(t)}`,ms:!!t.ms})),...items.filter(x=>!x.ms)],show=chips.slice(0,3),more=chips.length-show.length+extra[i];
+          const lab=ac.filter(t=>t.s===d||i===0||t.s===t.e).map(t=>`<span class="mac${t.s===t.e?' one':''}">${esc(nm(t))}</span>`).join('');
+          return `<div class="mc${d.slice(0,7)!==m0.slice(0,7)?' out':''}${d===T?' today':''}${ac.some(t=>t.s!==t.e)?' acad':''}${SEL&&SEL.d===d?' sel':''}" data-day="${d}"><div class="mt"><b>${D(d).getDate()}</b>${lab}</div><div class="mi" style="margin-top:${used*20+2}px">${show.map(x=>`<button class="chip${x.ms?' ms':''}${d<T?' late':''}" data-tid="${x.t.id}"><i class="sw" style="background:${S$.color(col(x.t))}"></i><span>${esc(x.txt)}</span></button>`).join('')}${more>0?`<span class="more">+${more}</span>`:''}</div>${h?`<i class="ld ${h>=6?'hi':h>=3?'mid':'lo'}" style="width:${Math.min(100,h/8*100)}%"></i>`:''}</div>`}).join('')}${bars}</div>`}).join('')}</div>`;
+  return[head,body]}
+/* ahead: countdown to the coming milestones, the load of the next 8 weeks, every milestone by week */
+function outlook(){const T=today(),ms=msList(T);
+  const card=x=>{const n=diff(T,x.d),p=isAcad(x.t)?null:pct(x.t),c=col(x.t),risk=p!=null&&n<=3&&p<50;
+    return `<button class="oc${risk?' risk':''}" data-tid="${x.t.id}"><span class="onum">${n===0?tr('اليوم','Today'):n}${n?`<small>${daysWord(n)}</small>`:''}</span><span class="ot"><i class="sw" style="background:${S$.color(c)}"></i><span>${esc(nm(x.t))}</span></span><span class="od">${fdate(x.d,{weekday:'long',day:'numeric',month:'long'})}</span>${p!=null?`<span class="big" style="background:${S$.tint(c,24)}"><i style="width:${p}%;background:${S$.tint(c,60)}"></i></span>`:''}</button>`};
+  const w0=satOf(T),W=[...Array(8)].map((_,i)=>{const a=add(w0,7*i),b=add(a,6);let h=0,due=0;for(let d=a;d<=b;d=add(d,1)){h+=dayLoad(d);due+=dueOn(d).length}
+    return{a,h,due,ac:[...new Set(VT().filter(t=>isAcad(t)&&t.s!==t.e&&t.s<=b&&t.e>=a).map(t=>nm(t)))],m:ms.filter(x=>x.d>=a&&x.d<=b).length}});
+  const hmax=Math.max(30,...W.map(w=>w.h)),lvl=h=>h>=25?'hi':h>=15?'mid':'lo';
+  const groups=[];for(const x of ms){if(diff(T,x.d)>119)break;const k=satOf(x.d);let g=groups.find(y=>y.k===k);if(!g)groups.push(g={k,L:[]});g.L.push(x)}
+  return['',`<div class="op">
+    <div class="oh2">${tr('المحطات القادمة','Coming milestones')}${INF(tr('المحطة مهمة عليها علامة «محطة مهمة» في خصائصها. الرقم = الأيام الباقية؛ الأحمر = باقٍ 3 أيام أو أقل وإنجازها أقل من النصف.','A milestone is a task marked «Milestone» in its properties. The number = days left; red = 3 days or less and under half done.'))}</div>
+    ${ms.length?`<div class="ocs">${ms.slice(0,6).map(card).join('')}</div>`:`<div class="s-hint">${tr('لا محطات قادمة','No coming milestones')}</div>`}
+    <div class="oh2">${tr('الازدحام في الأسابيع القادمة','Load in the coming weeks')}${INF(tr('ساعات اللقاءات والجلسات في كل أسبوع، وعدد ما يُستحق فيه. الأحمر 25 ساعة أو أكثر. المخطّط بخطوط = نصفيات أو نهائيات أو إجازة. اضغط أسبوعًا لفتحه.','Hours of meetings and sessions in each week, and how much is due. Red = 25 hours or more. Hatched = midterms, finals or a break. Tap a week to open it.'))}</div>
+    <div class="ow">${W.map(w=>`<button class="owk ${lvl(w.h)}${w.ac.length?' acad':''}" data-wk="${w.a}"><span class="oh">${Math.round(w.h)} ${tr('س','h')}</span><span class="obar"><i style="height:${Math.max(3,w.h/hmax*100)}%"></i></span><span class="odt">${D(w.a).getDate()} ${tr(...MON[D(w.a).getMonth()])}</span><span class="odu">${w.due?`${w.due} ${tr('مستحق','due')}`:'–'}</span><span class="odu">${w.m?`◆ ${w.m}`:''}</span>${w.ac.length?`<span class="oac">${esc(w.ac[0])}</span>`:''}</button>`).join('')}</div>
+    ${groups.length?`<div class="oh2">${tr('كل المحطات','Every milestone')}</div>`+groups.map(g=>`<div class="og"><div class="ogh">${tr('أسبوع','Week of')} ${fdate(g.k,{day:'numeric',month:'long'})}</div><div class="s-list">${g.L.map(x=>{const n=diff(T,x.d),p=isAcad(x.t)?null:pct(x.t);return `<button class="s-li" data-tid="${x.t.id}"><i class="sw" style="background:${S$.color(col(x.t))}"></i><span class="l">${esc(nm(x.t))}</span><span class="tm">${fdate(x.d,{weekday:'short',day:'numeric',month:'short'})}</span>${p!=null?`<span class="tm">${p}%</span>`:''}<span class="cd${n<=3?' soon':''}">${left(x.d)}</span></button>`}).join('')}</div></div>`).join(''):''}
+  </div>`]}
 function year(){const a=D(UI.anchor),y0=new Date(a.getFullYear(),a.getMonth(),1),M=[...Array(13)].map((_,i)=>new Date(y0.getFullYear(),y0.getMonth()+i,1)),idx=s=>{const d=D(s);return (d.getFullYear()-y0.getFullYear())*12+d.getMonth()-y0.getMonth()};
-  const T=today(),rows=VT().filter(t=>t.main&&idx(t.e)>=0&&idx(t.s)<=12).sort((x,y)=>x.s.localeCompare(y.s));
+  const T=today(),rows=VT().filter(t=>(t.main||(isAcad(t)&&t.s!==t.e))&&idx(t.e)>=0&&idx(t.s)<=12).sort((x,y)=>x.s.localeCompare(y.s));
   return gantt('grid-template-columns:200px repeat(13,minmax(0,1fr))',M.map(m=>`<div class="h link ${iso(m).slice(0,7)===T.slice(0,7)?'cur':''}" data-mo="${iso(m)}">${tr(...MON[m.getMonth()])}<br>${m.getFullYear()}</div>`).join(''),rows,t=>{const a1=Math.max(0,idx(t.s)),b1=Math.min(12,idx(t.e));return[a1,b1,13,b1-a1<2]})}
-function range(){const a=D(UI.anchor);if(UI.zoom==='week')return[UI.ws,add(UI.ws,6)];if(UI.zoom==='month')return[iso(new Date(a.getFullYear(),a.getMonth(),1)),iso(new Date(a.getFullYear(),a.getMonth()+1,0))];return[iso(new Date(a.getFullYear(),a.getMonth(),1)),iso(new Date(a.getFullYear(),a.getMonth()+13,0))]}
+function range(){const a=D(UI.anchor);if(UI.zoom==='week')return[UI.ws,add(UI.ws,6)];if(UI.zoom==='month')return[iso(new Date(a.getFullYear(),a.getMonth(),1)),iso(new Date(a.getFullYear(),a.getMonth()+1,0))];if(UI.zoom==='next'){const T=today();return[T,add(satOf(T),55)]}return[iso(new Date(a.getFullYear(),a.getMonth(),1)),iso(new Date(a.getFullYear(),a.getMonth()+13,0))]}
 
 /* the width of one day in the week strip = a seventh of what is visible */
 function dayWidth(){const vp=$('#view .vp');if(!vp)return;const w=vp.clientWidth;if(w>0)$('#view').style.setProperty('--dw',(w/7)+'px')}
@@ -343,16 +429,17 @@ function dayWidth(){const vp=$('#view .vp');if(!vp)return;const w=vp.clientWidth
 function render(props){renderView();renderNav();renderInfo();if(props!==false&&!editingProps())renderProps()}
 const editingProps=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('#propBody')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
 function renderView(){const a=D(UI.anchor),[s0,e0]=range(),R=rtl();
-  $('#per').textContent=UI.zoom==='week'?(D(s0).getMonth()===D(e0).getMonth()?`${D(s0).getDate()} – ${fdate(e0,{day:'numeric',month:'long'})}`:`${fdate(s0)} – ${fdate(e0)}`):UI.zoom==='month'?`${tr(...MON[a.getMonth()])} ${a.getFullYear()}`:`${a.getFullYear()} – ${D(e0).getFullYear()}`;
+  $('#per').textContent=UI.zoom==='week'?(D(s0).getMonth()===D(e0).getMonth()?`${D(s0).getDate()} – ${fdate(e0,{day:'numeric',month:'long'})}`:`${fdate(s0)} – ${fdate(e0)}`):UI.zoom==='month'?`${tr(...MON[a.getMonth()])} ${a.getFullYear()}`:UI.zoom==='next'?`${fdate(s0,{day:'numeric',month:'long'})} – ${fdate(e0,{day:'numeric',month:'long'})}`:`${a.getFullYear()} – ${D(e0).getFullYear()}`;
+  ['#prev','#tod','#next'].forEach(x=>{$(x).hidden=UI.zoom==='next'});
   S$.seg($('#tabs'),UI.zoom);
   const p=$('#prev'),n=$('#next');p.dataset.ic=R?'chevron-right':'chevron-left';n.dataset.ic=R?'chevron-left':'chevron-right';S$.icons($('#wcard'));
   const v=$('#view'),ob=$('#fb'),keep=ob?ob.scrollTop:null;
   if(!DB.tasks.length&&!DB.series.length){v.innerHTML=`<div class="fin"><div class="empty"><b>${tr('لا بيانات بعد','No data yet')}</b><div>${tr('أضف مهمة جديدة، أو استورد ملف البيانات الذي يجهّزه لك Claude.','Add a new task, or import the data file Claude prepares for you.')}</div><div class="s-row" style="justify-content:center"><button class="s-btn w dark" id="imp2">${ic('download')}<span>${t('imp')}</span></button><button class="s-btn w" id="newt2">${ic('plus')}<span>${t('newTask')}</span></button></div></div></div>`;return}
-  const[hd,bd]=UI.zoom==='week'?week():UI.zoom==='month'?month():year();
-  v.innerHTML=`<div class="fin"><div class="fhead">${hd}</div><div class="fbody" id="fb">${bd}</div></div>`;
+  const[hd,bd]=UI.zoom==='week'?week():UI.zoom==='month'?month():UI.zoom==='next'?outlook():year();
+  v.innerHTML=`<div class="fin">${hd?`<div class="fhead">${hd}</div>`:''}<div class="fbody" id="fb">${bd}</div></div>`;
   if(UI.zoom==='week'){dayWidth();const T=today(),n2=new Date(),nh=n2.getHours()+n2.getMinutes()/60;$('#fb').scrollTop=keep!=null?keep:Math.max(0,((UI.ws<=T&&T<=add(UI.ws,6)?Math.min(nh,20):8)-H0-1)*PX)}}
-function renderInfo(){const[s0,e0]=range(),T=today(),inP=VT().filter(t=>t.s<=e0&&t.e>=s0&&(UI.zoom==='year'?t.main:!t.main)),done=inP.filter(t=>pct(t)===100).length,
-    subs=inP.reduce((n,t)=>n+(t.subs||[]).length,0),sd=inP.reduce((n,t)=>n+(t.subs||[]).filter(x=>x.done).length,0),pp=subs?Math.round(100*sd/subs):0,late=VT().filter(t=>!t.main&&t.e<T&&pct(t)<100).length;
+function renderInfo(){const[s0,e0]=range(),T=today(),inP=VT().filter(t=>!isAcad(t)&&t.s<=e0&&t.e>=s0&&(UI.zoom==='year'?t.main:!t.main)),done=inP.filter(t=>pct(t)===100).length,
+    subs=inP.reduce((n,t)=>n+(t.subs||[]).length,0),sd=inP.reduce((n,t)=>n+(t.subs||[]).filter(x=>x.done).length,0),pp=subs?Math.round(100*sd/subs):0,late=VT().filter(t=>!t.main&&!isAcad(t)&&t.e<T&&pct(t)<100).length;
   S$.info([`${inP.length} ${tr('مهام','tasks')} · ${tr('منجز','done')} ${sd}/${subs} · ${pp}%`+(late?` · ${late} ${tr('متأخرة','overdue')}`:'')])}
 
 /* ---------- start card: categories, recurring meetings, sync ---------- */
@@ -382,17 +469,18 @@ function subList(arr,owner){const done=arr.filter(x=>x.done).length;
   <div class="s-row"><label class="s-field s-fill"><input id="pAddSub" autocomplete="off" placeholder="${tr('مهمة فرعية جديدة','New subtask')}" dir="auto"></label><button class="s-btn f" id="pAddSubB" data-ic="plus" data-tk="addSub"></button></div>`}
 function propsHTML(){
   if(SEL&&SEL.t){const t=DB.tasks.find(x=>x.id===SEL.t);if(!t){SEL=null;return propsHTML()}const p=pct(t),c=col(t),cat=catOf(t.cat),n=(t.subs||[]).length,dn=(t.subs||[]).filter(x=>x.done).length;
-    return sec('task',`<span style="color:${S$.shade(c)}">${esc(nm(cat))}</span>${t.kind==='assess'?' · '+tr('تقييم','Assessment'):''}`,`<button class="s-btn bad" id="pDel" data-ic="trash-2" data-tk="delTask"></button>`,
+    return sec('task',`<span style="color:${S$.shade(c)}">${esc(nm(cat))}</span>${t.kind==='assess'?' · '+tr('تقييم','Assessment'):isAcad(t)?' · '+tr('تاريخ أكاديمي','Academic date'):''}`,`<button class="s-btn bad" id="pDel" data-ic="trash-2" data-tk="delTask"></button>`,
         fld('',`<input id="pAr" value="${esc(t.ar)}" placeholder="${tr('العنوان','Title')}" dir="rtl" autocomplete="off">`)+fld('EN',`<input id="pEn" value="${esc(t.en===t.ar?'':t.en)}" placeholder="${esc(enOf(t.ar)||'English')}" dir="ltr" autocomplete="off">`)+
         `<div class="s-grid"><button class="s-sel c2" id="pCat"><i class="sw" style="background:${S$.color(c)}"></i><span class="v">${esc(nm(cat))}</span>${ic('chevron-down')}</button><span></span></div>`+
-        `<div class="s-seg" id="pKind"><button data-v="task" class="${t.kind!=='assess'?'on':''}">${tr('مهمة أو جلسة','Task or session')}</button><button data-v="assess" class="${t.kind==='assess'?'on':''}">${tr('تقييم (5 مراحل)','Assessment')}</button></div>`+
+        `<div class="s-seg" id="pKind"><button data-v="task" class="${t.kind!=='assess'&&t.kind!=='acad'?'on':''}">${tr('مهمة أو جلسة','Task or session')}</button><button data-v="assess" class="${t.kind==='assess'?'on':''}">${tr('تقييم','Assessment')}</button><button data-v="acad" class="${t.kind==='acad'?'on':''}">${tr('تاريخ أكاديمي','Academic')}</button></div>`+
         (t.kind==='assess'?fld(tr('التسليمات','Submissions'),`<input id="pN" type="number" inputmode="numeric" value="${+t.n||''}">`):''))+
       sec('when',tr('الوقت','When'),'',
         `<div class="s-grid">${fld(tr('من','From'),`<input type="date" id="pS" value="${t.s}">`,'c2')}<span></span>${t.time?'':fld(tr('إلى','To'),`<input type="date" id="pE" value="${t.e}">`,'c2')+'<span></span>'}</div>`+
         `<div class="s-seg" id="pTimed"><button data-v="day" class="${t.time?'':'on'}">${tr('بلا وقت','No time')}</button><button data-v="time" class="${t.time?'on':''}">${tr('وقت محدد','Set time')}</button></div>`+
         (t.time?`<div class="s-grid">${fld(tr('من','From'),`<select id="pF">${timeOpts(t.time[0])}</select>`)}${fld(tr('إلى','To'),`<select id="pT">${timeOpts(t.time[1])}</select>`)}<span></span></div>`:'')+
         `<button class="tog${t.main?' on':''}" id="pMain"><span class="chk">${t.main?ic('check'):''}</span>${tr('مهمة رئيسية (تظهر في عرض السنة)','Main task (shown in the year view)')}</button>`+
-        `<button class="tog${t.confirm?' on':''}" id="pConf"><span class="chk">${t.confirm?ic('check'):''}</span>${tr('بحاجة إلى تأكيد','Needs confirming')}</button>`)+
+        `<button class="tog${t.confirm?' on':''}" id="pConf"><span class="chk">${t.confirm?ic('check'):''}</span>${tr('بحاجة إلى تأكيد','Needs confirming')}</button>`+
+        `<button class="tog${t.ms?' on':''}" id="pMs"><span class="chk">${t.ms?ic('check'):''}</span>${tr('محطة مهمة (عدّاد تنازلي)','Milestone (countdown)')}</button>`)+
       sec('subs',`${tr('المهام الفرعية','Subtasks')} <span class="badge">${dn}/${n} · ${p}%</span>`,'',`<div class="big" style="background:${S$.tint(c,24)}"><i style="width:${p}%;background:${S$.tint(c,60)}"></i></div>`+subList(t.subs||[],'t'))+
       sec('note',tr('ملاحظة','Note'),'',`<textarea class="s-text sm" id="pNote" dir="auto">${esc(t.note||'')}</textarea>`)}
   if(SEL&&SEL.k){const o=occAt(SEL.k);if(!o){SEL=null;return propsHTML()}const sb=DB.osub[SEL.k]||[];
@@ -403,13 +491,13 @@ function propsHTML(){
         (o.cancel?`<div class="err">${tr('هذا اللقاء ملغى','This meeting is cancelled')}</div>`:o.moved?`<div class="s-hint">${tr('منقول من موعده الأصلي','Moved from its usual time')}: ${fdate(o.orig,{weekday:'short',day:'numeric',month:'short'})}</div>`:''))+
       sec('msubs',`${tr('ما سيُنجز فيه','To do in it')} <span class="badge">${sb.filter(x=>x.done).length}/${sb.length}</span>`,'',subList(sb,'k'))+
       sec('mact',tr('الإجراءات','Actions')+INF(tr('النقل والإلغاء والحذف تخص هذا اللقاء وحده، ولا يسألك التطبيق عن غيره.','Moving, cancelling or deleting changes this meeting only.')),'',`<div class="acts">${o.moved&&!o.cancel?li('mFut','calendar-check',tr('اعتماد هذا الموعد للقاءات القادمة','Use this time for the coming meetings')):''}${o.cancel||o.moved?li('mRes','rotate-ccw',tr('إعادته إلى موعده الأصلي','Back to its usual time')):''}${o.cancel?'':li('mCan','calendar-x',tr('إلغاء هذا اللقاء','Cancel this meeting'))}${li('mDel','trash-2',tr('حذف هذا اللقاء وحده','Delete this meeting only'),'bad')}${li('mSer','pencil',tr('تعديل التكرار','Edit repeating'))}</div>`)}
-  return briefHTML()}
+  return briefHTML(SEL&&SEL.d)}
 
 /* today's brief: meetings, sessions, what is due, multi-day tasks running today, overdue, the main task */
 function briefData(d){const meets=occ(d,d,true).filter(o=>!o.cancel).sort((a,b)=>a.s-b.s),sess=DB.tasks.filter(t=>t.time&&t.s===d).sort((a,b)=>a.time[0]-b.time[0]);
-  const due=[];DB.tasks.forEach(t=>{if(t.time)return;if(t.e===d&&pct(t)<100&&!t.main)due.push({t,txt:nm(t)});(t.subs||[]).forEach(s=>{if(s.due===d&&!s.done)due.push({t,txt:`${nm(s)} — ${nm(t)}`})})});
-  const span=DB.tasks.filter(t=>!t.time&&!t.main&&t.s<=d&&t.e>d&&t.s!==t.e&&pct(t)<100).sort((a,b)=>a.e.localeCompare(b.e));
-  const late=DB.tasks.filter(t=>!t.main&&t.e<d&&pct(t)<100);
+  const due=[];DB.tasks.forEach(t=>{if(t.time||isAcad(t))return;if(t.e===d&&pct(t)<100&&!t.main)due.push({t,txt:nm(t)});(t.subs||[]).forEach(s=>{if(s.due===d&&!s.done)due.push({t,txt:`${nm(s)} — ${nm(t)}`})})});
+  const span=DB.tasks.filter(t=>!t.time&&!t.main&&!isAcad(t)&&t.s<=d&&t.e>d&&t.s!==t.e&&pct(t)<100).sort((a,b)=>a.e.localeCompare(b.e));
+  const late=DB.tasks.filter(t=>!t.main&&!isAcad(t)&&t.e<d&&pct(t)<100);
   const main=sess.find(t=>pct(t)<100)||due[0]&&due[0].t||span[0]||late[0]||null;return{meets,sess,due,span,late,main}}
 function briefText(d){const b=briefData(d),L=[];if(b.main)L.push(`${tr('المهمة الرئيسية','Main task')}: ${nm(b.main)}`);
   if(b.meets.length)L.push(`${tr('اللقاءات','Meetings')}: `+b.meets.map(o=>`${hm(o.s)} ${nm(o.ser)}`).join('، '));
@@ -418,11 +506,11 @@ function briefText(d){const b=briefData(d),L=[];if(b.main)L.push(`${tr('المه
   if(b.span.length)L.push(`${tr('جارية','Running')}: `+b.span.map(t=>`${nm(t)} (${pct(t)}%)`).join('، '));
   if(b.late.length)L.push(`${tr('متأخر','Overdue')}: `+b.late.map(t=>nm(t)).join('، '));
   return L.join('\n')||tr('لا شيء مجدول اليوم.','Nothing scheduled today.')}
-function briefHTML(){const d=today(),b=briefData(d);
+function briefHTML(d){d=d||today();const b=briefData(d),isT=d===today(),ac=acadOn(d),nx=isT?msList(d).find(x=>x.d>d):null;
   const row=(attr,tm,txt,cls)=>`<button class="s-li two${cls?' '+cls:''}" ${attr}><span class="l">${txt}</span><span class="tm">${tm}</span></button>`;
   const part=(k,title,items)=>items.length?sec(k,`${title} <span class="badge">${items.length}</span>`,'',`<div class="s-list">${items.join('')}</div>`):'';
   const empty=!b.meets.length&&!b.sess.length&&!b.due.length&&!b.span.length&&!b.late.length;
-  return sec('bhead',`${ic('sunrise')} ${tr('موجز اليوم','Today')}`,'',`<div style="font-weight:600">${fdate(d,{weekday:'long',day:'numeric',month:'long'})}</div>`+(b.main?`<div class="mainbox" data-go-t="${b.main.id}"><small>${tr('المهمة الرئيسية','Main task')}</small>${esc(nm(b.main))}</div>`:'')+(empty?`<div class="s-hint">${tr('لا شيء مجدول اليوم.','Nothing scheduled today.')}</div>`:''))+
+  return sec('bhead',isT?`${ic('sunrise')} ${tr('موجز اليوم','Today')}`:tr('اليوم المحدد','Selected day'),'',`<div style="font-weight:600">${fdate(d,{weekday:'long',day:'numeric',month:'long'})}</div>`+ac.map(t=>`<div class="s-hint" data-go-t="${t.id}">◆ ${esc(nm(t))}</div>`).join('')+(nx?`<div class="s-hint" data-go-t="${nx.t.id}">${tr('المحطة القادمة','Next milestone')}: ${esc(nm(nx.t))} · ${left(nx.d)}</div>`:'')+(b.main?`<div class="mainbox" data-go-t="${b.main.id}"><small>${tr('المهمة الرئيسية','Main task')}</small>${esc(nm(b.main))}</div>`:'')+(empty?`<div class="s-hint">${tr('لا شيء مجدول','Nothing scheduled')}</div>`:''))+
     part('bm',tr('اللقاءات','Meetings'),b.meets.map(o=>row(`data-go-k="${esc(o.k)}"`,`${hm(o.s)}–${hm(o.e)}`,esc(nm(o.ser)))))+
     part('bs',tr('الجلسات','Sessions'),b.sess.map(t=>row(`data-go-t="${t.id}"`,`${hm(t.time[0])}–${hm(t.time[1])}`,`${esc(nm(t))} · ${pct(t)}%`)))+
     part('bd',tr('مستحق اليوم','Due today'),b.due.map(x=>row(`data-go-t="${x.t.id}"`,'',`<i class="sw" style="display:inline-block;vertical-align:-2px;background:${S$.color(col(x.t))}"></i> ${esc(x.txt)}`)))+
@@ -447,6 +535,7 @@ function wireProps(b){const T=SEL&&SEL.t&&DB.tasks.find(x=>x.id===SEL.t);const o
     on('pT','change',e=>{const v=+e.target.value;T.time=[T.time[0],Math.max(v,T.time[0]+.25)];done()});
     on('pMain','click',()=>{T.main=!T.main;done()});
     on('pConf','click',()=>{T.confirm=!T.confirm;done()});
+    on('pMs','click',()=>{T.ms=!T.ms;done()});
     on('pNote','change',e=>{T.note=e.target.value.trim();done(false)});
     on('pDel','click',()=>{const k=DB.tasks.indexOf(T);DB.tasks.splice(k,1);SEL=null;save();render();S$.toast(tr('حُذفت المهمة','Task deleted'),[[tr('تراجع','Undo'),()=>undo(false)]])})}
   if(SEL&&SEL.k){const k=SEL.k,o=occAt(k);
@@ -614,6 +703,7 @@ function buildIcs(){const S=DB.set,L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-/
   const T=today(),from=add(T,-14),to=add(T,150);
   for(const o of occ(from,to,true)){if(o.cancel)continue;ev('m-'+o.k.replace(/\|/g,'-'),['DTSTART:'+dt(o.date,o.s),'DTEND:'+dt(o.date,o.e),'SUMMARY:'+icsEsc(nm(o.ser))],+S.alMeet>0?[`-PT${+S.alMeet}M`]:[])}
   for(const t of DB.tasks){if(t.e<from||t._new)continue;
+    if(isAcad(t)){ev('a-'+t.id,['DTSTART;VALUE=DATE:'+dd(t.s),'DTEND;VALUE=DATE:'+dd(add(t.e,1)),'SUMMARY:'+icsEsc(nm(t)),'TRANSP:TRANSPARENT'],t.ms?['-PT15H']:[]);continue}
     if(t.time)ev('t-'+t.id,['DTSTART:'+dt(t.s,t.time[0]),'DTEND:'+dt(t.s,t.time[1]),'SUMMARY:'+icsEsc(nm(t)),'DESCRIPTION:'+icsEsc((t.subs||[]).map(s=>(s.done?'✓ ':'○ ')+nm(s)).join('\n'))],+S.alSess>0?[`-PT${+S.alSess}M`]:[]);
     else if(!t.main&&pct(t)<100)ev('d-'+t.id,['DTSTART;VALUE=DATE:'+dd(t.e),'DTEND;VALUE=DATE:'+dd(add(t.e,1)),'SUMMARY:'+icsEsc(tr('موعد نهائي: ','Due: ')+nm(t)),'TRANSP:TRANSPARENT'],['-PT15H','PT8H']);
     for(const s of t.subs||[])if(s.due&&!s.done&&s.due>=from)ev('s-'+t.id+'-'+s.id,['DTSTART;VALUE=DATE:'+dd(s.due),'DTEND;VALUE=DATE:'+dd(add(s.due,1)),'SUMMARY:'+icsEsc(nm(s)+' — '+nm(t)),'TRANSP:TRANSPARENT'],['PT8H'])}
@@ -686,7 +776,7 @@ function settings(){const S=DB.set,g=S.gh;
 const KEYS=()=>[['← →',tr('السابق والتالي (يوم بيوم بالسحب)','Previous and next')],['T',tr('اليوم (مرتين: الأسبوع كاملًا)','Today (twice: the full week)')],['W · M · Y',tr('أسبوع · شهر · سنة','Week · month · year')],['N',t('newTask')],['B',t('brief')],['C',t('catsEd')],['R',t('crs')],['I',t('imp')],['U',t('inboxNow')],[',',t('set')],['D',tr('المظهر','Appearance')],['L',tr('اللغة','Language')],['⌘Z · ⇧⌘Z',tr('تراجع · إعادة','Undo · redo')],['⌘\\',tr('إخفاء اللوحات','Hide panels')],['?',t('keys')],['Esc',tr('إلغاء التحديد وإغلاق النوافذ','Clear the selection and close windows')]];
 function showKeys(){S$.sheet({title:t('keys'),body:`<div class="dlab lab2">${tr('بلوحة مفاتيح الآيباد','With the iPad keyboard')}${INF(tr('تعمل مع لوحة المفاتيح العربية أيضًا، ولا تعمل أثناء الكتابة في حقل.','They work with an Arabic keyboard layout too, and not while typing in a field.'))}</div><div class="keys">${KEYS().map(([k,n])=>`<span class="k">${esc(k)}</span><span>${esc(n)}</span>`).join('')}</div>`})}
 const goToday=()=>{if(UI.zoom==='week'){const T=today();UI.ws=UI.ws===T?satOf(T):T}UI.anchor=today();render(false);renderInfo()};
-const step=k=>{if(UI.zoom==='week'){UI.ws=add(UI.ws,7*k);UI.anchor=UI.ws}else{const d=D(UI.anchor);UI.anchor=iso(new Date(d.getFullYear(),d.getMonth()+(UI.zoom==='month'?k:12*k),1))}render(false);renderInfo()};
+const step=k=>{if(UI.zoom==='next')return;if(UI.zoom==='week'){UI.ws=add(UI.ws,7*k);UI.anchor=UI.ws}else{const d=D(UI.anchor);UI.anchor=iso(new Date(d.getFullYear(),d.getMonth()+(UI.zoom==='month'?k:12*k),1))}render(false);renderInfo()};
 const setZoom=z=>{UI.zoom=z;if(z==='week')UI.ws=satOf(UI.anchor<=today()&&today()<=add(UI.anchor,30)?today():UI.anchor);uiSave();render(false);renderInfo()};
 const showBrief=()=>{dropEmptyNew();SEL=null;const c=$('#cProps');if(c&&c.classList.contains('min'))S$.fold(c,false,true);DB.sync.lastBrief=today();save(false);render()};
 
@@ -698,12 +788,14 @@ function openMenu(btn){const dark=S$.theme()==='dark',en=S$.lang()==='en';
     {ic:'languages',t:en?'العربية':'English',kbd:'L',act:()=>S$.setLang(en?'ar':'en')},
     {ic:'keyboard',t:t('keys'),kbd:'?',act:showKeys}])}
 
+let dayTap=null;
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const g=x=>e.target.closest(x);let n;
   if(g('.s-veil')||g('.s-pop'))return;
   if(n=g('#view [data-wk]')){UI.ws=satOf(n.dataset.wk);UI.anchor=n.dataset.wk;UI.zoom='week';uiSave();render(false);renderInfo();return}
   if(n=g('#view [data-mo]')){UI.anchor=n.dataset.mo;UI.zoom='month';uiSave();render(false);renderInfo();return}
   if((n=g('#view [data-tid]'))&&!g('.blk')){select({t:n.dataset.tid});return}
+  if(n=g('#view [data-day]')){const d=n.dataset.day,now=Date.now();if(dayTap&&dayTap.d===d&&now-dayTap.t<450){dayTap=null;UI.ws=d;UI.anchor=d;UI.zoom='week';uiSave();render(false);renderInfo();return}dayTap={d,t:now};select({d});return}
   if(n=g('#navBody [data-cat]')){const i=n.dataset.cat;UI.hide[i]=!UI.hide[i];uiSave();render(false);renderInfo();return}
   if(g('#navBody [data-catm]')){UI.hideM=!UI.hideM;uiSave();render(false);renderInfo();return}
   if(g('#catAll')){UI.hide={};UI.hideM=false;uiSave();render(false);renderInfo();return}
