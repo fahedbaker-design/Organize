@@ -65,15 +65,15 @@
 .hcol.today{background-color:var(--accs)}
 .hcol.today{background-color:color-mix(in srgb,var(--acc) 5%,transparent)}
 .now{position:absolute;inset-inline:0;height:2px;background:var(--bad);z-index:3;pointer-events:none}
-.blk{position:absolute;border-radius:6px;overflow:hidden;touch-action:none}
+.blk{position:absolute;border-radius:6px;overflow:hidden;touch-action:pan-y}.blk.sel{overflow:visible;z-index:3}.blk.lift{z-index:4;box-shadow:0 8px 20px rgba(0,0,0,.22);transform:scale(1.02);transition:transform .12s,box-shadow .12s}.blk.lift.drag{transition:none}
 .blk.drag{opacity:.85;z-index:4;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .blk .bar .lab{white-space:normal;align-items:flex-start;flex-direction:column;gap:0}
 .meet{background:var(--meet);font-size:var(--fx);color:var(--ink2);padding:4px 6px;line-height:1.3;cursor:pointer;height:100%;border-radius:6px}
 .meet b{display:block;color:var(--ink);font-weight:600}
 .meet.moved{outline:1.5px dashed var(--ink3);outline-offset:-2px}
 .meet.cancel{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--meet) 6px 8px);text-decoration:line-through}
-.grip{position:absolute;inset-inline:0;bottom:0;height:12px;cursor:ns-resize}
-.grip::after{content:'';position:absolute;left:50%;bottom:3px;width:22px;height:3px;margin-left:-11px;border-radius:3px;background:currentColor;opacity:.3}
+.grip{position:absolute;inset-inline:0;height:22px;cursor:ns-resize;touch-action:none;z-index:2}.grip.gt{top:-22px}.grip.gb{bottom:-22px}
+.grip::after{content:'';position:absolute;left:50%;width:28px;height:8px;margin-left:-14px;border-radius:4px;background:var(--card,#fff);box-shadow:inset 0 0 0 2px var(--acc)}.grip.gt::after{top:18px}.grip.gb::after{top:-4px}
 .selbox{position:absolute;inset-inline:3px;border-radius:6px;background:var(--accs);border:1.5px solid var(--acc);z-index:5;pointer-events:none;font-size:var(--fx);font-weight:600;padding:3px 6px;color:var(--acc)}
 
 /* month and year: Gantt */
@@ -239,7 +239,7 @@
 <script>
 'use strict';
 {
-const APP_VER='2.3.0';
+const APP_VER='2.3.1';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -368,6 +368,7 @@ const left=d=>{const n=diff(today(),d);return n<0?tr('فات','past'):n===0?tr('
 
 /* ---------- bars ---------- */
 const isSel=(kind,id)=>SEL&&SEL[kind]===id;
+const GRIPS='<i class="grip gt"></i><i class="grip gb"></i>';
 const bar=(t,small)=>{const p=pct(t),c=col(t);return `<button class="bar${isSel('t',t.id)?' sel':''}" data-tid="${t.id}" style="background:${S$.tint(c,24)}"><span class="fill" style="width:${p}%;background:${S$.tint(c,60)}"></span>${small?'':`<span class="lab"><span>${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t)||tr('بلا عنوان','Untitled'))}</span>${isAcad(t)?'':`<span class="pc">${p}%</span>`}</span>`}</button>`};
 
 /* ---------- views ---------- */
@@ -382,8 +383,8 @@ function week(){const s0=UI.ws,a0=add(s0,-NB),days=[...Array(7+2*NB)].map((_,i)=
     let cl=[],end=-1,ln=[];const fin=()=>{const n=ln.length;cl.forEach(x=>x.n=n);cl=[];ln=[]};
     for(const x of it){if(x.s>=end)fin();let l=ln.findIndex(v=>v<=x.s);if(l<0){l=ln.length;ln.push(0)}ln[l]=x.e;x.l=l;cl.push(x);end=Math.max(end,x.e)}fin();
     const pos=x=>`top:${(x.s-H0)*PX}px;height:${Math.max(18,(x.e-x.s)*PX-2)}px;inset-inline-start:calc(${x.l/x.n*100}% + 3px);width:calc(${100/x.n}% - 6px)`;
-    return `<div class="hcol ${d===T?'today':''}${acP(d)?' acad':''}" data-date="${d}" style="height:${H}px">${d===T&&nh>=H0&&nh<H1?`<div class="now" style="top:${(nh-H0)*PX}px"></div>`:''}`+it.map(x=>{if(x.o){const o=x.o,sb=DB.osub[o.k]||[];return `<div class="blk${isSel('k',o.k)?' sel':''}" data-k="${esc(o.k)}" style="${pos(x)}"><div class="meet ${o.cancel?'cancel':''} ${o.moved?'moved':''}"><b>${esc(nm(o.ser))}</b>${hm(o.s)}–${hm(o.e)}${o.cancel?` · ${tr('ملغى','cancelled')}`:''}${sb.length?` · ${sb.filter(y=>y.done).length}/${sb.length}`:''}</div>${o.cancel?'':'<i class="grip"></i>'}</div>`}
-      return `<div class="blk" data-tk2="${x.t.id}" style="${pos(x)}">${bar(x.t)}<i class="grip"></i></div>`}).join('')+`</div>`}).join('');
+    return `<div class="hcol ${d===T?'today':''}${acP(d)?' acad':''}" data-date="${d}" style="height:${H}px">${d===T&&nh>=H0&&nh<H1?`<div class="now" style="top:${(nh-H0)*PX}px"></div>`:''}`+it.map(x=>{if(x.o){const o=x.o,sb=DB.osub[o.k]||[];return `<div class="blk${isSel('k',o.k)&&!o.cancel?' sel':''}" data-k="${esc(o.k)}" style="${pos(x)}"><div class="meet ${o.cancel?'cancel':''} ${o.moved?'moved':''}"><b>${esc(nm(o.ser))}</b>${hm(o.s)}–${hm(o.e)}${o.cancel?` · ${tr('ملغى','cancelled')}`:''}${sb.length?` · ${sb.filter(y=>y.done).length}/${sb.length}`:''}</div>${o.cancel||!isSel('k',o.k)?'':GRIPS}</div>`}
+      return `<div class="blk${isSel('t',x.t.id)?' sel':''}" data-tk2="${x.t.id}" style="${pos(x)}">${bar(x.t)}${isSel('t',x.t.id)?GRIPS:''}</div>`}).join('')+`</div>`}).join('');
   return [head,body+`</div></div></div>`]}
 function gantt(cols,headCells,rows,span){let h=`<div class="gt" style="${cols}"><div class="h" style="border:0"></div>${headCells}</div>`,hb=`<div class="gt" style="${cols}">`;
   rows.forEach((t,i)=>{const[a1,b1,n,small]=span(t),f=i?'':' f0';hb+=`<div class="nm${f}${isSel('t',t.id)?' sel':''}" data-tid="${t.id}">${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t))}</div>${a1?`<div class="gap${f}" style="grid-column:span ${a1}"></div>`:''}<div class="cell${f}" style="grid-column:span ${b1-a1+1}">${bar(t,small)}</div>${b1<n-1?`<div class="gap${f}" style="grid-column:span ${n-1-b1}"></div>`:''}`});
@@ -579,13 +580,19 @@ const trks=()=>$$('#view .trk');
 const dw=()=>{const v=parseFloat(getComputedStyle($('#view')).getPropertyValue('--dw'));return v>0?v:100};
 document.addEventListener('pointerdown',e=>{if(e.button>0||!e.target.closest('#view'))return;const b=e.target.closest('.blk');
   if(!b){const col=e.target.closest('.hcol');clearTimeout(lpAdd);if(col){G={empty:col,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,pt:e.pointerType};const g0=G;lpAdd=setTimeout(()=>{if(G===g0&&!g0.moved&&!g0.swipe){g0.sel=true;g0.long=true;selDraw(g0,g0.y)}},500)}return}
-  const col=b.parentElement,cr=col.getBoundingClientRect();G={b,id:e.pointerId,x:e.clientX,y:e.clientY,top:b.offsetTop,h:b.offsetHeight,cw:cr.width,rs:!!e.target.closest('.grip'),date:col.dataset.date,moved:false,dx:0};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  const col=b.parentElement,cr=col.getBoundingClientRect();const gr=e.target.closest('.grip');G={b,id:e.pointerId,x:e.clientX,y:e.clientY,top:b.offsetTop,h:b.offsetHeight,cw:cr.width,rs:gr?(gr.classList.contains('gt')?'t':'b'):'',date:col.dataset.date,moved:false,dx:0,pt:e.pointerType};
+  G.held=!!G.rs||e.pointerType==='mouse';if(!G.held){const g0=G;g0.lp=setTimeout(()=>{if(G===g0&&!g0.moved&&!g0.dead){g0.held=true;b.classList.add('lift')}},450)}
+  try{b.setPointerCapture(e.pointerId)}catch(_){}});
+/* while a block is held, the page must not scroll */
+document.addEventListener('touchmove',e=>{if(G&&G.b&&G.held)e.preventDefault()},{passive:false});
 document.addEventListener('pointermove',e=>{if(!G||G.id!==e.pointerId)return;const dx=e.clientX-G.x,dy=e.clientY-G.y;
   if(G.empty&&G.sel){selDraw(G,e.clientY);if(Math.hypot(dx,dy)>=8)G.moved=true;return}
   if(!G.moved&&Math.hypot(dx,dy)<8)return;G.moved=true;
   if(G.empty){clearTimeout(lpAdd);if(!G.swipe&&!G.sel&&Math.abs(dx)>Math.abs(dy))G.swipe=true;else if(!G.swipe&&G.pt==='mouse'){G.sel=true;selDraw(G,e.clientY);return}
     if(G.swipe){const lim=NB*dw();trks().forEach(x=>{x.classList.remove('anim');x.style.transform=`translateX(${clamp(dx,-lim,lim)}px)`})}return}
-  G.b.classList.add('drag');const q=Math.round(dy/PX*4)/4*PX;if(G.rs)G.b.style.height=Math.max(PX/4,G.h+q)+'px';else{G.b.style.top=(G.top+q)+'px';G.dx=Math.round(dx/G.cw);G.b.style.transform=`translateX(${G.dx*G.cw}px)`}});
+  if(G.dead)return;
+  if(!G.held){clearTimeout(G.lp);if(Math.abs(dx)>Math.abs(dy)){const col=G.b.parentElement;G={empty:col,id:G.id,x:G.x,y:G.y,moved:true,pt:G.pt,swipe:true};const lim=NB*dw();trks().forEach(x=>{x.classList.remove('anim');x.style.transform=`translateX(${clamp(dx,-lim,lim)}px)`})}else G.dead=true;return}
+  G.b.classList.add('drag');const q=Math.round(dy/PX*4)/4*PX;if(G.rs==='b')G.b.style.height=Math.max(PX/4,G.h+q)+'px';else if(G.rs==='t'){const t=Math.min(G.top+q,G.top+G.h-PX/4);G.b.style.top=t+'px';G.b.style.height=(G.top+G.h-t)+'px'}else{G.b.style.top=(G.top+q)+'px';G.dx=Math.round(dx/G.cw);G.b.style.transform=`translateX(${G.dx*G.cw}px)`}});
 /* the week strip settles on a whole day: the days you dragged past are the days it moves */
 function settle(dx){const w=dw(),n=clamp(Math.round(dx/w),-NB,NB);trks().forEach(x=>{x.classList.add('anim');x.style.transform=`translateX(${n*w}px)`});
   setTimeout(()=>{if(n){UI.ws=add(UI.ws,rtl()?n:-n);UI.anchor=UI.ws}render()},n?200:210)}
@@ -596,8 +603,8 @@ function gEnd(e){if(!G||G.id!==e.pointerId)return;const g=G;G=null;
     if(g.moved||e.type!=='pointerup')return;
     const now=Date.now();if(g.pt==='mouse'&&lastTap&&now-lastTap.t<450&&lastTap.col===g.empty&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<12){lastTap=null;addAt(g.empty,e.clientY);return}
     lastTap={t:now,col:g.empty,x:e.clientX,y:e.clientY};if(SEL){dropEmptyNew();SEL=null;render()}return}
-  const b=g.b;if(e.type==='pointercancel'){render();return}
-  if(!g.moved){eatClick=Date.now();select(b.dataset.tk2?{t:b.dataset.tk2}:{k:b.dataset.k});return}
+  const b=g.b;clearTimeout(g.lp);if(g.dead)return;if(e.type==='pointercancel'){render();return}
+  if(!g.moved){b.classList.remove('lift');eatClick=Date.now();select(b.dataset.tk2?{t:b.dataset.tk2}:{k:b.dataset.k});return}
   const ns=Math.round((H0+b.offsetTop/PX)*4)/4,ne=Math.round((H0+(b.offsetTop+b.offsetHeight+2)/PX)*4)/4,nd=add(g.date,g.dx*(rtl()?-1:1));
   if(b.dataset.tk2){const t=DB.tasks.find(x=>x.id===b.dataset.tk2);t.s=t.e=nd;t.time=[clamp(ns,0,24),clamp(Math.max(ne,ns+.25),0,24)]}
   else{const k=b.dataset.k,o=occAt(k);DB.exc[k]={date:nd,s:ns,e:Math.max(ne,ns+.25)};const sl=o&&o.ser.slots.find(x=>x.id===keyParts(k).slid);if(sl&&nd===o.orig&&ns===sl.s&&ne===sl.e)delete DB.exc[k]}
