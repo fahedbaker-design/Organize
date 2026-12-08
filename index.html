@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organize"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ececeb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Organize</title>
 <script>/* first run on Studio Core: carry language and theme over from Organize 1.x */try{if(!localStorage.getItem('studio-ui')){var o=JSON.parse(localStorage.getItem('organize-ui')||'{}');if(o.lang||o.theme)localStorage.setItem('studio-ui',JSON.stringify({lang:o.lang==='en'?'en':'ar',theme:o.theme==='dark'?'dark':'light'}))}}catch(e){}</script>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.9.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.10.0">
 <style>
 /* Organize 2 — the calendar on Studio Core (floating cards over a fixed workspace).
    Workspace: the calendar card (#wcard) the full width of the screen, between the top band and the toolbar.
@@ -16,18 +16,24 @@
 .bar,.blk,.hcol,.meet{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 
 /* ---- the calendar card (workspace) ---- */
-#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));bottom:calc(var(--sab) + var(--m) + 48px + var(--m));inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:top .3s cubic-bezier(.2,.8,.2,1),bottom .3s cubic-bezier(.2,.8,.2,1)}
-.s-min #wcard{top:calc(var(--sat) + var(--m));bottom:calc(var(--sab) + var(--m))}
+/* Organize 2.2 (user rules 2026-12-08): no bottom Toolbar; the calendar card reaches down to one free line above the edge,
+   where the file info (start) and the version (end) sit as plain text on the background, as in Check 2.2.
+   The Navigator and Properties float over the calendar and never change it (no padding, no narrower days). */
+:root{--cbot:calc(var(--sab) * .5 + 26px)}
+.s-bs,.s-be{bottom:calc(var(--sab) * .5 + 6px)}
+.s-bs .s-info,.s-be .s-info{background:none;padding:0 4px;flex-direction:row}
+#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));bottom:var(--cbot);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:top .3s cubic-bezier(.2,.8,.2,1),bottom .3s cubic-bezier(.2,.8,.2,1)}
+.s-min #wcard{top:calc(var(--sat) + var(--m))}
 #wcard>.s-top{gap:4px}
-.per{font-weight:600;font-size:var(--fl);white-space:nowrap;padding-inline:6px;font-variant-numeric:tabular-nums}
+.per{font-weight:600;font-size:var(--fh);white-space:nowrap;padding-inline:6px;font-variant-numeric:tabular-nums}
 #view{display:flex;flex-direction:column;overflow:hidden}
 /* the calendar keeps clear of the open side cards (it never slides under them) */
-.fin{flex:1;min-height:0;display:flex;flex-direction:column;margin-inline-start:var(--in-s,0px);margin-inline-end:var(--in-e,0px);transition:margin .28s cubic-bezier(.2,.8,.2,1)}
+.fin{flex:1;min-height:0;display:flex;flex-direction:column}
 .fhead{flex:none;border-bottom:1px solid var(--line)}
 .fbody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;scrollbar-width:none;position:relative}
 .fbody::-webkit-scrollbar{display:none}
 .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;color:var(--ink2)}
-.empty b{font-size:20px;color:var(--ink)}
+.empty b{font-size:var(--fh);color:var(--ink)}
 
 /* bars: a task fills with a darker colour as its subtasks are ticked */
 .bar{position:relative;border-radius:6px;overflow:hidden;cursor:pointer;font-size:var(--fs);font-weight:600;line-height:1.25;color:var(--ink);border:0;padding:0;text-align:start;display:block;width:100%;height:100%}
@@ -36,7 +42,7 @@
 .bar .lab span:first-child{overflow:hidden;text-overflow:ellipsis}
 .bar .pc{margin-inline-start:auto;opacity:.75;font-variant-numeric:tabular-nums}
 .bar.sel,.blk.sel .meet{box-shadow:inset 0 0 0 2px var(--acc)}
-.q{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:var(--on);color:var(--onink);font-size:10px;text-align:center;line-height:16px;padding:0 4px}
+.q{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--on);color:var(--onink);font-size:var(--fs);text-align:center;line-height:18px;padding:0 4px}
 
 /* week: a strip of 21 days (7 before, 7 shown, 7 after) slides with the finger and settles on a whole day */
 .wrow{display:flex}
@@ -45,10 +51,13 @@
 .trk{position:relative;display:grid;grid-template-columns:repeat(21,var(--dw,100px));width:calc(21 * var(--dw,100px));inset-inline-start:calc(-7 * var(--dw,100px));will-change:transform}
 .trk.anim{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .dh{height:40px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;font-weight:600;font-size:var(--fs);border-inline-start:1px solid var(--line);white-space:nowrap;overflow:hidden}
-.dh b{font-size:16px;font-variant-numeric:tabular-nums}.dh.today b{background:var(--on);color:var(--onink);border-radius:12px;padding:0 8px}
+.dh b{font-size:var(--fl);font-variant-numeric:tabular-nums}.dh.today b{background:var(--on);color:var(--onink);border-radius:12px;padding:0 8px}
 .dh .wd{overflow:hidden;text-overflow:ellipsis}
 .lanelab{font-size:var(--fx);color:var(--ink3);font-weight:600;padding:9px 6px;border-top:1px solid var(--line)}
-.lane{border-top:1px solid var(--line);gap:4px 0;padding:6px 0;grid-auto-rows:26px}
+.lane{gap:4px 0;padding:6px 0;grid-auto-rows:26px}
+.lrow{border-top:1px solid var(--line)}
+.lrow>.vp{max-height:98px;overflow-y:auto;overscroll-behavior:none;scrollbar-width:none}.lrow>.vp::-webkit-scrollbar{display:none}
+.lrow>.lanelab{border-top:0}
 .lane>div{padding:0 3px;min-width:0}
 .tcol{position:relative}
 .tl{position:absolute;inset-inline:0;text-align:center;font-size:var(--fx);color:var(--ink3);transform:translateY(-50%);font-variant-numeric:tabular-nums}
@@ -121,6 +130,13 @@
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
 .keys .k{font:600 12px ui-monospace,Menlo,monospace;background:var(--btn);border-radius:6px;padding:4px 8px;text-align:center;direction:ltr}
 #fImp{display:none}
+/* guidance behind a small info icon: tap → bubble (user rule 2026-12-08) */
+.inf{width:24px;height:24px;border:0;background:none;padding:0;display:inline-grid;place-items:center;color:var(--ink3);position:relative;flex:none;vertical-align:middle}
+.inf::after{content:'';position:absolute;inset:-8px}
+.inf svg.i{width:16px;height:16px}
+.s-st .inf{margin-inline-start:-4px}
+.bub{position:fixed;z-index:95;max-width:min(320px,90vw);background:var(--on);color:var(--onink);border-radius:var(--rb);padding:8px 12px;font-size:var(--fs);line-height:1.5;box-shadow:var(--sh)}
+.lab2{display:flex;align-items:center;gap:4px}
 </style></head><body>
 <div class="s-app" id="app">
   <div class="s-stage" id="stage">
@@ -144,50 +160,35 @@
   <!-- start: categories, recurring meetings, sync -->
   <div class="s-float s-ts">
     <div class="s-card min" id="cNav" data-fold="portrait">
-      <div class="s-top"><span class="s-title">Organize</span><button class="s-btn" data-s="collapse" data-ic="chevron-up" data-tk="collapse"></button></div>
+      <div class="s-top"><button class="s-btn" id="bMenu" data-ic="menu" data-tk="menu"></button><span class="s-title">Organize</span><button class="s-btn" data-s="collapse" data-ic="chevron-up" data-tk="collapse"></button></div>
       <div class="wrapc" id="navBody"></div>
     </div>
   </div>
 
   <!-- end: actions + properties of the selection (or today's brief) -->
   <div class="s-float s-te">
-    <div class="s-card" id="cProps">
+    <div class="s-card" id="cProps" data-fold="portrait">
       <div class="s-top">
         <button class="s-btn" id="bUndo" data-ic="undo-2" data-tk="undo"></button>
         <button class="s-btn" id="bRedo" data-ic="redo-2" data-tk="redo"></button>
         <span class="sp"></span>
-        <button class="s-btn" data-s="notes" data-ic="message-square-text" data-tk="notes"></button>
-        <button class="s-btn" data-s="theme" data-ic="moon" data-tk="theme"></button>
-        <button class="s-btn" data-s="lang" data-ic="languages" data-tk="lang"></button>
         <button class="s-btn" data-s="collapse" data-ic="chevron-up" data-tk="collapse"></button>
       </div>
       <div class="wrapc" id="propBody"></div>
     </div>
   </div>
 
-  <!-- bottom centre: tools -->
-  <div class="s-float s-bc"><div class="s-card h" id="cTools">
-    <button class="s-btn" id="bImp" data-ic="download" data-tk="imp"></button>
-    <button class="s-btn" id="bIcs" data-ic="calendar-arrow-up" data-tk="ics"></button>
-    <button class="s-btn" id="bBak" data-ic="archive" data-tk="bak"></button>
-    <button class="s-btn" id="bSet" data-ic="sliders-horizontal" data-tk="set"></button>
-    <span class="s-vsep"></span>
-    <button class="s-btn" id="bCrs" data-ic="repeat" data-tk="crs"></button>
-    <button class="s-btn" id="bCats" data-ic="tags" data-tk="catsEd"></button>
-    <span class="s-vsep"></span>
-    <button class="s-btn" id="bKeys" data-ic="keyboard" data-tk="keys"></button>
-  </div></div>
-  <!-- bottom start: progress of the period; bottom end: app and version -->
-  <div class="s-float s-bs"><div class="s-info" id="s-info"></div></div>
-  <div class="s-float s-be"><div class="s-info" id="s-ver"></div></div>
+  <!-- bottom start: progress of the period; bottom end: app and version (plain text under the cards) -->
+  <div class="s-float s-bs s-keep"><div class="s-info" id="s-info"></div></div>
+  <div class="s-float s-be s-keep"><div class="s-info" id="s-ver"></div></div>
 </div>
 <input type="file" id="fImp" accept=".json,application/json">
-<script src="../Studio-core/1/icons.js?v=1.9.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.9.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.10.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.10.0"></script>
 <script>
 'use strict';
 {
-const APP_VER='2.1.3';
+const APP_VER='2.2.0';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -223,10 +224,15 @@ const STR={
   showAll:['إظهار الكل','Show all'],onlyM:['جدول المحاضرات فقط','Class timetable only'],onlyMD:['يخفي كل التصنيفات ويُبقي اللقاءات المتكررة، لأخذ صورة ومشاركتها','Hides every category and keeps recurring meetings, for a screenshot to share'],
   newSer:['لقاء متكرر جديد','New recurring meeting'],inboxNow:['تحديث من Claude الآن','Check Claude inbox now'],inboxNowD:['يقرأ صندوق Claude على GitHub الآن · U','Reads the Claude inbox on GitHub now · U'],
   showHide:['إظهار أو إخفاء','Show or hide'],delTask:['حذف المهمة','Delete task'],addSub:['إضافة مهمة فرعية','Add subtask'],delSub:['حذف','Delete'],
-  close:['إغلاق','Close'],
+  close:['إغلاق','Close'],menu:['القائمة','Menu'],menuD:['الإعدادات، والاستيراد، والنسخ الاحتياطي، والملاحظات، والمظهر، واللغة، والاختصارات','Settings, import, backup, notes, appearance, language, shortcuts'],
   search:['بحث','Search']
 };
 const t=k=>S$.t(k);
+const INF=txt=>`<button class="inf" data-info="${esc(txt)}" aria-label="${esc(tr('شرح','Explanation'))}">${S$.ic('info')}</button>`;
+function infoBub(el){const old=$('#bub');if(old){const same=old.dataset.for===el.dataset.info;old.remove();if(same)return}const b=document.createElement('div');b.id='bub';b.className='bub';b.dataset.for=el.dataset.info;b.dir=rtl()?'rtl':'ltr';b.textContent=el.dataset.info;document.body.appendChild(b);
+  const r=el.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;let x=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=r.top-h-6;b.style.left=x+'px';b.style.top=y+'px'}
+document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('[data-info]');if(i){e.preventDefault();e.stopPropagation();infoBub(i);return}const b=$('#bub');if(b)b.remove()},true);
+document.addEventListener('scroll',()=>{const b=$('#bub');if(b)b.remove()},true);
 const tr=(a,e)=>S$.lang()==='en'?e:a;
 const LC=()=>S$.lang()==='en'?'en-GB':'ar-EG-u-nu-latn';
 const nm=o=>S$.lang()==='en'?(o.en||o.ar||''):(o.ar||o.en||'');
@@ -307,7 +313,7 @@ const bar=(t,small)=>{const p=pct(t),c=col(t);return `<button class="bar${isSel(
 function week(){const s0=UI.ws,a0=add(s0,-NB),days=[...Array(7+2*NB)].map((_,i)=>add(a0,i)),z0=days[days.length-1],T=today();
   const multi=VT().filter(t=>!t.time&&!t.main&&t.s<=z0&&t.e>=a0),oc=occ(a0,z0);
   const head=`<div class="wrow"><div class="tc"></div><div class="vp"><div class="trk">${days.map(d=>`<div class="dh ${d===T?'today':''}"><span class="wd">${tr(...DAYS[wd(d)])}</span><b>${D(d).getDate()}</b></div>`).join('')}</div></div></div>`+
-    (multi.length?`<div class="wrow"><div class="tc lanelab">${tr('ممتدة','Multi-day')}</div><div class="vp"><div class="trk lane">${multi.sort((x,y)=>x.s.localeCompare(y.s)).map(t=>{const a=Math.max(0,diff(a0,t.s)),b=Math.min(days.length-1,diff(a0,t.e));return `<div style="grid-column:${a+1}/${b+2}">${bar(t)}</div>`}).join('')}</div></div></div>`:'');
+    (multi.length?`<div class="wrow lrow"><div class="tc lanelab">${tr('ممتدة','Multi-day')}</div><div class="vp"><div class="trk lane">${multi.sort((x,y)=>x.s.localeCompare(y.s)).map(t=>{const a=Math.max(0,diff(a0,t.s)),b=Math.min(days.length-1,diff(a0,t.e));return `<div style="grid-column:${a+1}/${b+2}">${bar(t)}</div>`}).join('')}</div></div></div>`:'');
   const now=new Date(),nh=now.getHours()+now.getMinutes()/60,H=(H1-H0)*PX-1;
   let body=`<div class="wrow"><div class="tc tcol" style="height:${H}px">${[...Array(H1-H0)].map((_,i)=>i?`<div class="tl" style="top:${i*PX}px">${H0+i}:00</div>`:'').join('')}</div><div class="vp"><div class="trk">`;
   body+=days.map(d=>{const it=[...oc.filter(o=>o.date===d).map(o=>({s:o.s,e:o.e,o})),...VT().filter(t=>t.time&&t.s===d).map(t=>({s:t.time[0],e:t.time[1],t}))].sort((a,b)=>a.s-b.s||b.e-a.e);
@@ -330,11 +336,6 @@ function year(){const a=D(UI.anchor),y0=new Date(a.getFullYear(),a.getMonth(),1)
   return gantt('grid-template-columns:200px repeat(13,minmax(0,1fr))',M.map(m=>`<div class="h link ${iso(m).slice(0,7)===T.slice(0,7)?'cur':''}" data-mo="${iso(m)}">${tr(...MON[m.getMonth()])}<br>${m.getFullYear()}</div>`).join(''),rows,t=>{const a1=Math.max(0,idx(t.s)),b1=Math.min(12,idx(t.e));return[a1,b1,13,b1-a1<2]})}
 function range(){const a=D(UI.anchor);if(UI.zoom==='week')return[UI.ws,add(UI.ws,6)];if(UI.zoom==='month')return[iso(new Date(a.getFullYear(),a.getMonth(),1)),iso(new Date(a.getFullYear(),a.getMonth()+1,0))];return[iso(new Date(a.getFullYear(),a.getMonth(),1)),iso(new Date(a.getFullYear(),a.getMonth()+13,0))]}
 
-/* ---------- side cards: the calendar keeps clear of open cards ---------- */
-function insets(){const v=$('#view'),app=$('#app');if(!v)return;const min=app.classList.contains('s-min'),port=innerHeight>innerWidth;
-  const side=id=>{const c=$('#'+id);if(min||!c||c.classList.contains('min'))return 0;const r=c.getBoundingClientRect(),w=$('#wcard').getBoundingClientRect();
-    if(port&&r.height<innerHeight*.4)return 0;if(r.bottom<w.top+8)return 0;return r.width+8};
-  v.style.setProperty('--in-s',side('cNav')+'px');v.style.setProperty('--in-e',side('cProps')+'px');setTimeout(dayWidth,300)}
 /* the width of one day in the week strip = a seventh of what is visible */
 function dayWidth(){const vp=$('#view .vp');if(!vp)return;const w=vp.clientWidth;if(w>0)$('#view').style.setProperty('--dw',(w/7)+'px')}
 
@@ -352,7 +353,7 @@ function renderView(){const a=D(UI.anchor),[s0,e0]=range(),R=rtl();
   if(UI.zoom==='week'){dayWidth();const T=today(),n2=new Date(),nh=n2.getHours()+n2.getMinutes()/60;$('#fb').scrollTop=keep!=null?keep:Math.max(0,((UI.ws<=T&&T<=add(UI.ws,6)?Math.min(nh,20):8)-H0-1)*PX)}}
 function renderInfo(){const[s0,e0]=range(),T=today(),inP=VT().filter(t=>t.s<=e0&&t.e>=s0&&(UI.zoom==='year'?t.main:!t.main)),done=inP.filter(t=>pct(t)===100).length,
     subs=inP.reduce((n,t)=>n+(t.subs||[]).length,0),sd=inP.reduce((n,t)=>n+(t.subs||[]).filter(x=>x.done).length,0),pp=subs?Math.round(100*sd/subs):0,late=VT().filter(t=>!t.main&&t.e<T&&pct(t)<100).length;
-  S$.info([`${tr('منجز','Done')} ${sd}/${subs} · ${pp}%`+(late?` · ${late} ${tr('متأخرة','overdue')}`:''),`${inP.length} ${tr('مهام','tasks')} · ${done} ${tr('منجزة','done')}`])}
+  S$.info([`${inP.length} ${tr('مهام','tasks')} · ${tr('منجز','done')} ${sd}/${subs} · ${pp}%`+(late?` · ${late} ${tr('متأخرة','overdue')}`:'')])}
 
 /* ---------- start card: categories, recurring meetings, sync ---------- */
 function renderNav(){const b=$('#navBody');if(!b)return;const g=DB.set.gh,hid=Object.values(UI.hide).some(Boolean)||UI.hideM;
@@ -364,7 +365,7 @@ function renderNav(){const b=$('#navBody');if(!b)return;const g=DB.set.gh,hid=Ob
   const last=DB.sync.last?new Date(DB.sync.last).toLocaleString(LC(),{weekday:'short',hour:'numeric',minute:'2-digit'}):'—';
   const sync=g.token&&g.owner?`<div class="s-val"><span class="l">${tr('آخر مزامنة','Last sync')}</span><span class="v">${esc(last)}</span></div>${DB.sync.err?`<div class="err">${esc(DB.sync.err)}</div>`:''}
       <div class="acts"><button class="s-li" id="nSyn">${ic('refresh-cw')}<span class="l">${t('inboxNow')}</span></button><button class="s-li" id="nIcs">${ic('calendar-arrow-up')}<span class="l">${t('ics')}</span></button></div>`
-    :`<div class="s-hint">${tr('أضف مفتاح GitHub في الإعدادات لتصل تعديلات Claude ويتحدّث تقويم آبل تلقائيًا.','Add a GitHub key in Settings so Claude’s changes arrive and Apple Calendar updates on its own.')}</div><div class="acts"><button class="s-li" id="nSet">${ic('sliders-horizontal')}<span class="l">${t('set')}</span></button></div>`;
+    :`<div class="lab2 s-hint">${tr('GitHub غير مربوط','GitHub not linked')}${INF(tr('أضف مفتاح GitHub في الإعدادات لتصل تعديلات Claude ويتحدّث تقويم آبل تلقائيًا.','Add a GitHub key in Settings so Claude’s changes arrive and Apple Calendar updates on its own.'))}</div><div class="acts"><button class="s-li" id="nSet">${ic('sliders-horizontal')}<span class="l">${t('set')}</span></button></div>`;
   b.innerHTML=sec('cats',tr('التصنيفات','Categories'),`<button class="s-btn${hid?'':' sel'}" id="catAll" data-ic="eye" data-tk="showAll"></button><button class="s-btn" id="catOnlyM" data-ic="calendar-days" data-tk="onlyM"></button><button class="s-btn" id="catEdit" data-ic="pencil" data-tk="catsEd"></button>`,`<div class="s-list">${cats}</div>`)+
     sec('ser',tr('المساقات واللقاءات المتكررة','Courses and recurring meetings'),`<button class="s-btn" id="serNew" data-ic="plus" data-tk="newSer"></button>`,`<div class="s-list">${sers}</div>`)+
     sec('sync',tr('المزامنة','Sync'),'',sync);
@@ -377,7 +378,7 @@ const sec=(k,title,actions,body,cls)=>`<div class="s-sec${cls?' '+cls:''}${S$.se
 const fld=(k,inner,cls)=>`<label class="s-field${cls?' '+cls:''}">${k?`<span class="k">${k}</span>`:''}${inner}</label>`;
 const timeOpts=v=>{const x=Math.round((v??10)*4)/4;let o='';for(let q=0;q<=96;q++){const h=q/4;o+=`<option value="${h}" ${h===x?'selected':''}>${hm(h)}</option>`}return o};
 function subList(arr,owner){const done=arr.filter(x=>x.done).length;
-  return `<div class="s-list" data-subs="${owner}">${arr.map((s,i)=>`<div class="s-li two${s.done?' done':''}" data-si="${i}"><button class="chk" data-sub="${i}" aria-label="✓">${s.done?ic('check'):''}</button><span class="l" dir="auto">${esc(nm(s))}</span>${s.due?`<span class="tm">${fdate(s.due)}</span>`:''}<button class="s-btn" data-sdel="${i}" data-ic="x" data-tk="delSub"></button></div>`).join('')}</div>
+  return `<div class="s-list" data-subs="${owner}">${arr.map((s,i)=>`<div class="s-li two${s.done?' done':''}" data-si="${i}"><button class="chk" data-sub="${i}" aria-label="✓">${s.done?ic('check'):''}</button><span class="l" dir="auto">${esc(nm(s))}</span>${s.due?`<span class="tm">${fdate(s.due)}</span>`:''}<button class="s-btn" data-sdel="${i}" data-ic="trash-2" data-tk="delSub"></button></div>`).join('')}</div>
   <div class="s-row"><label class="s-field s-fill"><input id="pAddSub" autocomplete="off" placeholder="${tr('مهمة فرعية جديدة','New subtask')}" dir="auto"></label><button class="s-btn f" id="pAddSubB" data-ic="plus" data-tk="addSub"></button></div>`}
 function propsHTML(){
   if(SEL&&SEL.t){const t=DB.tasks.find(x=>x.id===SEL.t);if(!t){SEL=null;return propsHTML()}const p=pct(t),c=col(t),cat=catOf(t.cat),n=(t.subs||[]).length,dn=(t.subs||[]).filter(x=>x.done).length;
@@ -401,8 +402,7 @@ function propsHTML(){
         `<div class="s-grid">${fld('',`<input type="date" id="mD" value="${o.date}">`,'c2')}<span></span>${fld(tr('من','From'),`<select id="mF" ${o.cancel?'disabled':''}>${timeOpts(o.s)}</select>`)}${fld(tr('إلى','To'),`<select id="mT" ${o.cancel?'disabled':''}>${timeOpts(o.e)}</select>`)}<span></span></div>`+
         (o.cancel?`<div class="err">${tr('هذا اللقاء ملغى','This meeting is cancelled')}</div>`:o.moved?`<div class="s-hint">${tr('منقول من موعده الأصلي','Moved from its usual time')}: ${fdate(o.orig,{weekday:'short',day:'numeric',month:'short'})}</div>`:''))+
       sec('msubs',`${tr('ما سيُنجز فيه','To do in it')} <span class="badge">${sb.filter(x=>x.done).length}/${sb.length}</span>`,'',subList(sb,'k'))+
-      sec('mact',tr('الإجراءات','Actions'),'',`<div class="acts">${o.moved&&!o.cancel?li('mFut','calendar-check',tr('اعتماد هذا الموعد للقاءات القادمة','Use this time for the coming meetings')):''}${o.cancel||o.moved?li('mRes','rotate-ccw',tr('إعادته إلى موعده الأصلي','Back to its usual time')):''}${o.cancel?'':li('mCan','calendar-x',tr('إلغاء هذا اللقاء','Cancel this meeting'))}${li('mDel','trash-2',tr('حذف هذا اللقاء وحده','Delete this meeting only'),'bad')}${li('mSer','pencil',tr('تعديل التكرار','Edit repeating'))}</div>
-        <div class="s-hint">${tr('النقل والإلغاء والحذف تخص هذا اللقاء وحده، ولا يسألك التطبيق عن غيره.','Moving, cancelling or deleting changes this meeting only.')}</div>`)}
+      sec('mact',tr('الإجراءات','Actions')+INF(tr('النقل والإلغاء والحذف تخص هذا اللقاء وحده، ولا يسألك التطبيق عن غيره.','Moving, cancelling or deleting changes this meeting only.')),'',`<div class="acts">${o.moved&&!o.cancel?li('mFut','calendar-check',tr('اعتماد هذا الموعد للقاءات القادمة','Use this time for the coming meetings')):''}${o.cancel||o.moved?li('mRes','rotate-ccw',tr('إعادته إلى موعده الأصلي','Back to its usual time')):''}${o.cancel?'':li('mCan','calendar-x',tr('إلغاء هذا اللقاء','Cancel this meeting'))}${li('mDel','trash-2',tr('حذف هذا اللقاء وحده','Delete this meeting only'),'bad')}${li('mSer','pencil',tr('تعديل التكرار','Edit repeating'))}</div>`)}
   return briefHTML()}
 
 /* today's brief: meetings, sessions, what is due, multi-day tasks running today, overdue, the main task */
@@ -526,13 +526,12 @@ function editSeries(focusId){let cur=focusId||null;
     const collect=()=>{const s=cur&&DB.series.find(x=>x.id===cur);if(!s)return;const ar=$('#sAr',d).value.trim(),en=$('#sEn',d).value.trim();if(ar)syncEn(s,ar);if(en)s.en=en;
       $$('[data-sl]',d).forEach(r=>{const y=s.slots.find(x=>x.id===r.dataset.sl);if(!y)return;const g=k=>r.querySelector(`[data-k="${k}"]`).value;y.d=+g('d');y.s=+g('s');y.e=Math.max(+g('e'),y.s+.25);y.from=g('from')||undefined;y.until=g('until')||undefined})};
     const draw=()=>{const s=cur&&DB.series.find(x=>x.id===cur);
-      if(!s){ok.hidden=true;back.textContent=t('close');box.innerHTML=`<div class="s-list">${DB.series.map(x=>`<button class="s-li two" data-sed="${esc(x.id)}">${ic('repeat')}<span class="l">${esc(nm(x))}<br><span class="badge">${x.slots.filter(y=>!y.until||y.until>=today()).map(y=>`${tr(...DAYS[y.d])} ${hm(y.s)}–${hm(y.e)}`).join(' · ')}</span></span>${ic('chevron-'+(rtl()?'left':'right'))}</button>`).join('')||`<div class="s-hint">${tr('لا لقاءات متكررة بعد.','No recurring meetings yet.')}</div>`}</div><button class="s-btn w" id="sNew">${ic('plus')}<span>${t('newSer')}</span></button>`;return}
+      if(!s){ok.hidden=true;back.textContent=t('close');box.innerHTML=`<div class="s-list">${DB.series.map(x=>`<button class="s-li two" data-sed="${esc(x.id)}">${ic('repeat')}<span class="l">${esc(nm(x))}<br><span class="badge">${x.slots.filter(y=>!y.until||y.until>=today()).map(y=>`${tr(...DAYS[y.d])} ${hm(y.s)}–${hm(y.e)}`).join(' · ')}</span></span></button>`).join('')||`<div class="s-hint">${tr('لا لقاءات متكررة بعد.','No recurring meetings yet.')}</div>`}</div><button class="s-btn w" id="sNew">${ic('plus')}<span>${t('newSer')}</span></button>`;return}
       ok.hidden=false;ok.textContent=tr('حفظ','Save');back.textContent=tr('رجوع','Back');
       box.innerHTML=`<div class="dlr">${fld('',`<input id="sAr" value="${esc(s.ar)}" placeholder="${tr('الاسم بالعربية','Name in Arabic')}" dir="rtl">`)}${fld('EN',`<input id="sEn" value="${esc(s.en===s.ar?'':s.en)}" placeholder="${esc(enOf(s.ar)||'English')}" dir="ltr">`)}</div>
-        <div class="dlab">${tr('المواعيد الأسبوعية: اليوم، من، إلى، يبدأ من، ينتهي في','Weekly times: day, from, to, starts, ends')}</div>
+        <div class="dlab lab2">${tr('المواعيد الأسبوعية: اليوم، من، إلى، يبدأ من، ينتهي في','Weekly times: day, from, to, starts, ends')}${INF(tr('تعديل هذه المواعيد يغيّر التكرار كله. لتغيير لقاء واحد فقط، اسحبه في التقويم أو عدّله من بطاقة الخصائص.','Changing these times changes the whole repeat. To change one meeting only, drag it in the calendar or change it in the properties card.'))}</div>
         <div>${s.slots.map(y=>`<div class="slr" data-sl="${esc(y.id)}"><label class="s-field"><select data-k="d">${DAYS.map((dd,i)=>`<option value="${i}" ${i===y.d?'selected':''}>${tr(...dd)}</option>`).join('')}</select></label><label class="s-field"><select data-k="s">${timeOpts(y.s)}</select></label><label class="s-field"><select data-k="e">${timeOpts(y.e)}</select></label><label class="s-field"><input type="date" data-k="from" value="${y.from||''}"></label><label class="s-field"><input type="date" data-k="until" value="${y.until||''}"></label><button class="s-btn bad" data-sld="${esc(y.id)}">${ic('trash-2')}</button></div>`).join('')}</div>
-        <div class="s-row"><button class="s-btn w" id="sAdd">${ic('plus')}<span>${tr('موعد آخر في الأسبوع','Another weekly time')}</span></button><span class="sp"></span><button class="s-btn w bad" id="sDel" style="color:var(--bad)">${ic('trash-2')}<span>${tr('حذف اللقاء كله','Delete the whole meeting')}</span></button></div>
-        <div class="s-hint">${tr('تعديل هذه المواعيد يغيّر التكرار كله. لتغيير لقاء واحد فقط، اسحبه في التقويم أو عدّله من بطاقة الخصائص.','Changing these times changes the whole repeat. To change one meeting only, drag it in the calendar or change it in the properties card.')}</div>`};
+        <div class="s-row"><button class="s-btn w" id="sAdd">${ic('plus')}<span>${tr('موعد آخر في الأسبوع','Another weekly time')}</span></button><span class="sp"></span><button class="s-btn w bad" id="sDel" style="color:var(--bad)">${ic('trash-2')}<span>${tr('حذف اللقاء كله','Delete the whole meeting')}</span></button></div>`};
     d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=cur&&DB.series.find(x=>x.id===cur);
       if(b.dataset.sed){cur=b.dataset.sed;draw();return}
       if(b.id==='sNew'){const n={id:uid(),ar:tr('لقاء جديد','New meeting'),en:'New meeting',slots:[{id:uid(),d:0,s:10,e:12}]};DB.series.push(n);save();cur=n.id;draw();render();return}
@@ -547,8 +546,7 @@ function editSeries(focusId){let cur=focusId||null;
 function editCats(){S$.sheet({title:t('catsEd'),body:'<div class="dl" id="cB"></div>',foot:`<button class="s-btn w" id="cAdd">${ic('plus')}<span>${tr('تصنيف جديد','New category')}</span></button><span class="sp"></span><button class="s-btn w dark" id="cOk">${tr('تم','Done')}</button>`,onOpen:d=>{
   const box=$('#cB',d);
   const collect=()=>$$('[data-ci]',d).forEach(r=>{const c=DB.cats.find(x=>x.id===r.dataset.ci);if(!c)return;const ar=r.querySelector('[data-k="ar"]').value.trim(),en=r.querySelector('[data-k="en"]').value.trim();if(ar)syncEn(c,ar);c.en=en||c.en||enOf(c.ar)});
-  const draw=()=>{box.innerHTML=`<div id="cL">${DB.cats.map(c=>`<div class="crow" data-ci="${esc(c.id)}"><span class="s-btn hand" data-ic="grip-vertical" data-hand></span><button class="sw" data-cc="${esc(c.id)}" style="width:24px;height:24px;border-radius:6px;background:${S$.color(c.c)}" aria-label="${tr('اللون','Colour')}"></button>${fld('',`<input data-k="ar" value="${esc(c.ar)}" placeholder="${tr('بالعربية','Arabic')}" dir="rtl">`)}${fld('',`<input data-k="en" value="${esc(c.en===c.ar?'':c.en)}" placeholder="${esc(enOf(c.ar)||'English')}" dir="ltr">`)}<button class="s-btn" data-cd="${esc(c.id)}">${ic('trash-2')}</button></div>`).join('')}</div>
-    <div class="s-hint">${tr('اسحب المقبض لتغيير الترتيب، واضغط اللون لتغييره. الاسم الإنجليزي يُكتب تلقائيًا من العربي، ويمكنك تعديله.','Drag the handle to reorder; tap a colour to change it. The English name is filled in from the Arabic; you can change it.')}</div>`;S$.icons(box);
+  const draw=()=>{box.innerHTML=`<div class="dlab lab2">${tr('الاسم بالعربية والإنجليزية','Name in Arabic and English')}${INF(tr('اسحب المقبض لتغيير الترتيب، واضغط اللون لتغييره. الاسم الإنجليزي يُكتب تلقائيًا من العربي، ويمكنك تعديله.','Drag the handle to reorder; tap a colour to change it. The English name is filled in from the Arabic; you can change it.'))}</div><div id="cL">${DB.cats.map(c=>`<div class="crow" data-ci="${esc(c.id)}"><span class="s-btn hand" data-ic="grip-vertical" data-hand></span><button class="sw" data-cc="${esc(c.id)}" style="width:24px;height:24px;border-radius:6px;background:${S$.color(c.c)}" aria-label="${tr('اللون','Colour')}"></button>${fld('',`<input data-k="ar" value="${esc(c.ar)}" placeholder="${tr('بالعربية','Arabic')}" dir="rtl">`)}${fld('',`<input data-k="en" value="${esc(c.en===c.ar?'':c.en)}" placeholder="${esc(enOf(c.ar)||'English')}" dir="ltr">`)}<button class="s-btn" data-cd="${esc(c.id)}">${ic('trash-2')}</button></div>`).join('')}</div>`;S$.icons(box);
     $$('input[data-k="ar"]',box).forEach(i=>i.addEventListener('input',()=>{const en=i.closest('.crow').querySelector('[data-k="en"]');en.placeholder=enOf(i.value)||'English'}))};
   /* reorder: hold the handle and drag */
   let R=null;
@@ -601,7 +599,7 @@ function applyOp(op){const T=op.id&&DB.tasks.find(x=>x.id===op.id);
 async function importFile(f){try{const o=JSON.parse(await f.text());const snap=JSON.stringify(DB);const n=applyData(o);if(o.batch&&o.batch>DB.sync.batch)DB.sync.batch=o.batch;save();render();S$.toast(tr(`استُورد ${n} عنصرًا`,`Imported ${n} items`),[[tr('تراجع','Undo'),()=>{DB=JSON.parse(snap);save();render()}]])}catch(e){S$.toast(tr('الملف غير صالح','Invalid file'))}}
 
 /* ---------- backup ---------- */
-function backup(){S$.sheet({title:t('bak'),body:`<div class="s-hint">${tr('احفظ نسخة كاملة من بياناتك في ملف، أو استعد نسخة سابقة. الاستعادة تستبدل بياناتك الحالية كلها.','Save a full copy of your data to a file, or restore an earlier one. Restoring replaces all your current data.')}</div>`,
+function backup(){S$.sheet({title:t('bak'),body:`<div class="lab2">${tr('نسخة كاملة من بياناتك في ملف','A full copy of your data in a file')}${INF(tr('احفظ نسخة كاملة من بياناتك في ملف، أو استعد نسخة سابقة. الاستعادة تستبدل بياناتك الحالية كلها.','Save a full copy of your data to a file, or restore an earlier one. Restoring replaces all your current data.'))}</div>`,
   foot:`<button class="s-btn w" id="bR">${ic('download')}<span>${tr('استعادة نسخة','Restore a copy')}</span></button><button class="s-btn w dark" id="bS">${ic('save')}<span>${tr('حفظ نسخة','Save a copy')}</span></button>`,onOpen:d=>{const f=d.parentElement;
   $('#bS',f).onclick=()=>saveFile(`organize-backup-${today()}.json`,new Blob([JSON.stringify(DB)],{type:'application/json'}));
   $('#bR',f).onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const fl=i.files[0];if(!fl)return;try{const o=JSON.parse(await fl.text());if(!o.format||!o.tasks)throw 0;const snap=JSON.stringify(DB);DB=Object.assign({format:1,cats:DEF_CATS(),series:[],exc:{},osub:{},tasks:[],notes:[],set:DEF_SET(),sync:{batch:0,etag:''}},o);SEL=null;save();S$.closeSheet();render();S$.toast(tr('استُعيدت النسخة','Backup restored'),[[tr('تراجع','Undo'),()=>{DB=JSON.parse(snap);save();render()}]])}catch(err){S$.toast(tr('ليس ملف نسخة احتياطية','Not a backup file'))}};i.click()}}})}
@@ -657,10 +655,9 @@ const calUrl=()=>{const g=DB.set.gh;return g.gist?`https://gist.githubuserconten
 
 /* ---------- Apple Calendar window ---------- */
 function calendar(){const u=calUrl();
-  S$.sheet({title:t('ics'),body:u?`<div class="s-hint">${tr('اشترك مرة واحدة في هذا الرابط، فتصل كل مواعيد Organize وتعديلاتها إلى تقويم آبل تلقائيًا.','Subscribe once to this link and every Organize date and change reaches Apple Calendar on its own.')}</div><div class="code">${esc(u)}</div>
-      <div class="s-row" style="flex-wrap:wrap"><a class="s-btn w dark" href="${esc(u.replace(/^https:/,'webcal:'))}" style="text-decoration:none">${ic('calendar')}<span>${tr('اشتراك في تقويم آبل','Subscribe in Apple Calendar')}</span></a><button class="s-btn w" id="cC">${ic('copy')}<span>${tr('نسخ الرابط','Copy link')}</span></button><button class="s-btn w" id="cP">${ic('refresh-cw')}<span>${tr('تحديث الآن','Update now')}</span></button></div>
-      <div class="s-hint">${tr('عند الاشتراك أطفئ «إزالة التنبيهات»، واسمح بإشعارات التقويم. يحدّث الآيباد الاشتراك كل 15 دقيقة إلى ساعة. الرابط سري: من يملكه يرى مواعيدك.','When subscribing, turn off “Remove Alerts” and allow Calendar notifications. The iPad refreshes it every 15 minutes to an hour. The link is secret: anyone who has it can see your dates.')}</div>`
-    :`<div class="s-hint">${tr('لتصل المواعيد إلى تقويم آبل تلقائيًا، أضف مفتاح GitHub في الإعدادات. ويمكنك الآن حفظ ملف تقويم يدويًا.','To send dates to Apple Calendar automatically, add a GitHub key in Settings. Meanwhile you can save a calendar file by hand.')}</div><div class="s-row"><button class="s-btn w dark" id="cS">${ic('sliders-horizontal')}<span>${t('set')}</span></button></div>`,
+  S$.sheet({title:t('ics'),body:u?`<div class="dlab lab2">${tr('رابط الاشتراك','Subscription link')}${INF(tr('اشترك مرة واحدة في هذا الرابط، فتصل كل مواعيد Organize وتعديلاتها إلى تقويم آبل تلقائيًا. عند الاشتراك أطفئ «إزالة التنبيهات»، واسمح بإشعارات التقويم. يحدّث الآيباد الاشتراك كل 15 دقيقة إلى ساعة. الرابط سري: من يملكه يرى مواعيدك.','Subscribe once to this link and every Organize date and change reaches Apple Calendar on its own. When subscribing, turn off “Remove Alerts” and allow Calendar notifications. The iPad refreshes it every 15 minutes to an hour. The link is secret: anyone who has it can see your dates.'))}</div><div class="code">${esc(u)}</div>
+      <div class="s-row" style="flex-wrap:wrap"><a class="s-btn w dark" href="${esc(u.replace(/^https:/,'webcal:'))}" style="text-decoration:none">${ic('calendar')}<span>${tr('اشتراك في تقويم آبل','Subscribe in Apple Calendar')}</span></a><button class="s-btn w" id="cC">${ic('copy')}<span>${tr('نسخ الرابط','Copy link')}</span></button><button class="s-btn w" id="cP">${ic('refresh-cw')}<span>${tr('تحديث الآن','Update now')}</span></button></div>`
+    :`<div class="lab2 s-hint">${tr('GitHub غير مربوط','GitHub not linked')}${INF(tr('لتصل المواعيد إلى تقويم آبل تلقائيًا، أضف مفتاح GitHub في الإعدادات. ويمكنك الآن حفظ ملف تقويم يدويًا.','To send dates to Apple Calendar automatically, add a GitHub key in Settings. Meanwhile you can save a calendar file by hand.'))}</div><div class="s-row"><button class="s-btn w dark" id="cS">${ic('sliders-horizontal')}<span>${t('set')}</span></button></div>`,
     foot:`<button class="s-btn w" id="cF">${ic('save')}<span>${tr('حفظ ملف ‎.ics يدويًا','Save an .ics file by hand')}</span></button>`,onOpen:d=>{const f=d;
       f.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
         if(b.id==='cC'){try{await navigator.clipboard.writeText(u);S$.toast(tr('نُسخ الرابط','Link copied'))}catch(err){S$.toast(tr('تعذّر النسخ؛ انسخه من المربع','Could not copy; copy it from the box'))}}
@@ -670,16 +667,14 @@ function calendar(){const u=calUrl();
 
 /* ---------- settings ---------- */
 function settings(){const S=DB.set,g=S.gh;
-  S$.sheet({title:t('set'),body:`<div class="dlab">${tr('موجز اليوم والتنبيهات','Brief and alerts')}</div>
+  S$.sheet({title:t('set'),body:`<div class="dlab lab2">${tr('موجز اليوم والتنبيهات','Brief and alerts')}${INF(tr('ساعة موجز اليوم في تقويم آبل، والتنبيه بالدقائق قبل كل لقاء وكل جلسة.','The time of the daily brief in Apple Calendar, and alerts in minutes before each meeting and session.'))}</div>
     <div class="dlr3">${fld(tr('الموجز','Brief'),`<input type="time" id="sB" value="${esc(S.brief)}">`)}${fld(tr('اللقاءات','Meetings'),`<input type="number" id="sM" value="${+S.alMeet}">`,'')}${fld(tr('الجلسات','Sessions'),`<input type="number" id="sSe" value="${+S.alSess}">`)}</div>
-    <div class="s-hint">${tr('التنبيه بالدقائق قبل الموعد.','Alerts in minutes before the time.')}</div>
     <div class="dlab">${tr('مراحل التقييم (بالأيام)','Assessment stages (days)')}</div>
     <div class="dlr">${fld(tr('التحضير قبل النشر','Prepare before publish'),`<input type="number" id="sP1" value="${+S.prep}">`)}${fld(tr('النشر قبل التسليم','Publish before due'),`<input type="number" id="sP2" value="${+S.pub}">`)}${fld(tr('تسليمات/يوم','Graded per day'),`<input type="number" id="sP3" value="${+S.perDay}">`)}${fld(tr('الرصد بعد التصحيح','Post after grading'),`<input type="number" id="sP4" value="${+S.post}">`)}</div>
-    <div class="dlab">GitHub — ${tr('صندوق Claude وتقويم آبل','Claude inbox and Apple Calendar')}</div>
+    <div class="dlab lab2">GitHub — ${tr('صندوق Claude وتقويم آبل','Claude inbox and Apple Calendar')}${INF(tr('يُقرأ الصندوق عند الفتح، وعند العودة إلى التطبيق، وكل 10 دقائق ما دام مفتوحًا. وبعد كل تعديل تُحفظ نسخة من بياناتك في المستودع ويتحدّث رابط التقويم.','The inbox is read on opening, on returning to the app, and every 10 minutes while open. After each change a copy of your data goes to the repository and the calendar link is updated.'))}</div>
     <div class="dlr">${fld(tr('الحساب','Account'),`<input id="gO" value="${esc(g.owner)}" placeholder="fahedbaker-design" autocapitalize="off" autocomplete="off" dir="ltr">`)}${fld(tr('المستودع','Repository'),`<input id="gR" value="${esc(g.repo)}" autocapitalize="off" autocomplete="off" dir="ltr">`)}</div>
     ${fld(tr('المفتاح','Token'),`<input id="gT" type="password" value="${esc(g.token)}" autocapitalize="off" autocomplete="off" dir="ltr" placeholder="github_pat_…">`)}
-    <button class="tog${S.auto?' on':''}" id="gA"><span class="chk">${S.auto?ic('check'):''}</span>${tr('تطبيق تعديلات Claude مباشرة (مع إمكانية التراجع)','Apply Claude’s changes at once (with undo)')}</button>
-    <div class="s-hint">${tr('يُقرأ الصندوق عند الفتح، وعند العودة إلى التطبيق، وكل 10 دقائق ما دام مفتوحًا. وبعد كل تعديل تُحفظ نسخة من بياناتك في المستودع ويتحدّث رابط التقويم.','The inbox is read on opening, on returning to the app, and every 10 minutes while open. After each change a copy of your data goes to the repository and the calendar link is updated.')}</div>`,
+    <button class="tog${S.auto?' on':''}" id="gA"><span class="chk">${S.auto?ic('check'):''}</span>${tr('تطبيق تعديلات Claude مباشرة (مع إمكانية التراجع)','Apply Claude’s changes at once (with undo)')}</button>`,
     foot:`<button class="s-btn w" data-x>${tr('إلغاء','Cancel')}</button><button class="s-btn w dark" id="sOk">${tr('حفظ','Save')}</button>`,onOpen:d=>{let auto=S.auto;
       $('#gA',d).onclick=e=>{auto=!auto;const b=e.currentTarget;b.classList.toggle('on',auto);b.querySelector('.chk').innerHTML=auto?ic('check'):''};
       $('#sOk',d).onclick=()=>{const v=id=>$('#'+id,d).value;
@@ -689,11 +684,19 @@ function settings(){const S=DB.set,g=S.gh;
 
 /* ---------- keyboard shortcuts (physical keys, so they work with an Arabic layout too) ---------- */
 const KEYS=()=>[['← →',tr('السابق والتالي (يوم بيوم بالسحب)','Previous and next')],['T',tr('اليوم (مرتين: الأسبوع كاملًا)','Today (twice: the full week)')],['W · M · Y',tr('أسبوع · شهر · سنة','Week · month · year')],['N',t('newTask')],['B',t('brief')],['C',t('catsEd')],['R',t('crs')],['I',t('imp')],['U',t('inboxNow')],[',',t('set')],['D',tr('المظهر','Appearance')],['L',tr('اللغة','Language')],['⌘Z · ⇧⌘Z',tr('تراجع · إعادة','Undo · redo')],['⌘\\',tr('إخفاء اللوحات','Hide panels')],['?',t('keys')],['Esc',tr('إلغاء التحديد وإغلاق النوافذ','Clear the selection and close windows')]];
-function showKeys(){S$.sheet({title:t('keys'),body:`<div class="keys">${KEYS().map(([k,n])=>`<span class="k">${esc(k)}</span><span>${esc(n)}</span>`).join('')}</div><div class="s-hint">${tr('تعمل مع لوحة المفاتيح العربية أيضًا، ولا تعمل أثناء الكتابة في حقل.','They work with an Arabic keyboard layout too, and not while typing in a field.')}</div>`})}
+function showKeys(){S$.sheet({title:t('keys'),body:`<div class="dlab lab2">${tr('بلوحة مفاتيح الآيباد','With the iPad keyboard')}${INF(tr('تعمل مع لوحة المفاتيح العربية أيضًا، ولا تعمل أثناء الكتابة في حقل.','They work with an Arabic keyboard layout too, and not while typing in a field.'))}</div><div class="keys">${KEYS().map(([k,n])=>`<span class="k">${esc(k)}</span><span>${esc(n)}</span>`).join('')}</div>`})}
 const goToday=()=>{if(UI.zoom==='week'){const T=today();UI.ws=UI.ws===T?satOf(T):T}UI.anchor=today();render(false);renderInfo()};
 const step=k=>{if(UI.zoom==='week'){UI.ws=add(UI.ws,7*k);UI.anchor=UI.ws}else{const d=D(UI.anchor);UI.anchor=iso(new Date(d.getFullYear(),d.getMonth()+(UI.zoom==='month'?k:12*k),1))}render(false);renderInfo()};
 const setZoom=z=>{UI.zoom=z;if(z==='week')UI.ws=satOf(UI.anchor<=today()&&today()<=add(UI.anchor,30)?today():UI.anchor);uiSave();render(false);renderInfo()};
 const showBrief=()=>{dropEmptyNew();SEL=null;const c=$('#cProps');if(c&&c.classList.contains('min'))S$.fold(c,false,true);DB.sync.lastBrief=today();save(false);render()};
+
+/* ---------- Navigator menu ≡: rare app-wide actions (one home each) ---------- */
+function openMenu(btn){const dark=S$.theme()==='dark',en=S$.lang()==='en';
+  S$.pop(btn,[{ic:'settings',t:t('set'),kbd:',',act:settings},{ic:'download',t:t('imp'),kbd:'I',act:()=>$('#fImp').click()},{ic:'archive',t:t('bak'),act:backup},'-',
+    {ic:'message-square-text',t:S$.t('notes'),act:()=>S$.notes()},
+    {ic:dark?'sun':'moon',t:dark?tr('المظهر الفاتح','Light appearance'):tr('المظهر الداكن','Dark appearance'),kbd:'D',act:()=>S$.setTheme(dark?'light':'dark')},
+    {ic:'languages',t:en?'العربية':'English',kbd:'L',act:()=>S$.setLang(en?'ar':'en')},
+    {ic:'keyboard',t:t('keys'),kbd:'?',act:showKeys}])}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const g=x=>e.target.closest(x);let n;
@@ -705,20 +708,18 @@ document.addEventListener('click',e=>{const g=x=>e.target.closest(x);let n;
   if(g('#navBody [data-catm]')){UI.hideM=!UI.hideM;uiSave();render(false);renderInfo();return}
   if(g('#catAll')){UI.hide={};UI.hideM=false;uiSave();render(false);renderInfo();return}
   if(g('#catOnlyM')){UI.hide={};DB.cats.forEach(c=>UI.hide[c.id]=true);UI.hideM=false;uiSave();render(false);renderInfo();return}
-  if(g('#catEdit')||g('#bCats')){editCats();return}
+  if(g('#catEdit')){editCats();return}
   if(n=g('#navBody [data-ser]')){editSeries(n.dataset.ser);return}
   if(g('#serNew')){const s={id:uid(),ar:tr('لقاء جديد','New meeting'),en:'New meeting',slots:[{id:uid(),d:wd(today()),s:10,e:12}]};DB.series.push(s);save();render();editSeries(s.id);return}
   if(g('#prev')){step(-1);return}if(g('#next')){step(1);return}if(g('#tod')){goToday();return}
   if(g('#newt')||g('#newt2')){newTask();return}
   if(g('#brf')){showBrief();return}
   if(g('#bUndo')){undo(false);return}if(g('#bRedo')){undo(true);return}
-  if(g('#bImp')||g('#imp2')){$('#fImp').click();return}
-  if(g('#bIcs')||g('#nIcs')){calendar();return}
+  if(g('#bMenu')){openMenu(g('#bMenu'));return}
+  if(g('#imp2')){$('#fImp').click();return}
+  if(g('#nIcs')){calendar();return}
   if(g('#nSyn')){checkInbox(true);return}
-  if(g('#bBak')){backup();return}
-  if(g('#bSet')||g('#nSet')){settings();return}
-  if(g('#bCrs')){editSeries();return}
-  if(g('#bKeys')){showKeys();return}});
+  if(g('#nSet')){settings();return}});
 $('#tabs').addEventListener('change',e=>setZoom(e.detail.value));
 $('#fImp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
 document.addEventListener('keydown',e=>{
@@ -737,21 +738,20 @@ document.addEventListener('keydown',e=>{
 function hashAct(){const h=location.hash.slice(1);if(!h)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   if(h==='new')newTask();else if(h==='brief')showBrief();else if(['week','month','year'].includes(h)){UI.anchor=today();setZoom(h)}}
 addEventListener('hashchange',hashAct);
-addEventListener('resize',()=>{insets();dayWidth()});
-document.addEventListener('studio:fold',()=>setTimeout(insets,30));document.addEventListener('studio:ui',()=>setTimeout(insets,30));
+addEventListener('resize',dayWidth);
 
 let inboxT=0;
 function onVisible(){if(document.visibilityState!=='visible')return;checkInbox();if(DB.sync.lastBrief!==today()&&!SEL){DB.sync.lastBrief=today();save(false)}if(!busy())render()}
 document.addEventListener('visibilitychange',onVisible);addEventListener('pageshow',e=>{if(e.persisted)onVisible()});addEventListener('online',()=>{checkInbox();queueSync()});
 
-S$.init({app:'Organize',ver:APP_VER,strings:STR,lang:'ar',stage:'#stage',onLang:()=>{render();insets()},onTheme:()=>render(false)});
+S$.init({app:'Organize',ver:APP_VER,strings:STR,lang:'ar',stage:'#stage',onLang:()=>render(),onTheme:()=>render(false)});
 S$.registerSW('./sw.js');
 /* the start card starts folded (the calendar gets the room); it remembers what you choose */
 try{if(localStorage.getItem('studio-card-cNav')==null)S$.fold($('#cNav'),true,false)}catch(e){}
 (async()=>{idb=await idbOpen();await load();moveOldNotes();lastSaved=dataOf();undoBtns();
   if(window.__ORGANIZE_TEST){applyData(window.__ORGANIZE_TEST);window.__org={buildIcs,applyOp,briefText,render,save,enOf,get DB(){return DB},get UI(){return UI},get SEL(){return SEL}}}
   if(DB.sync.lastBrief!==today())DB.sync.lastBrief=today();
-  render();insets();new ResizeObserver(()=>requestAnimationFrame(insets)).observe($('#cProps'));new ResizeObserver(()=>requestAnimationFrame(insets)).observe($('#cNav'));new ResizeObserver(()=>requestAnimationFrame(dayWidth)).observe($('#view'));
+  render();new ResizeObserver(()=>requestAnimationFrame(dayWidth)).observe($('#view'));
   hashAct();checkInbox();clearInterval(inboxT);inboxT=setInterval(()=>{if(document.visibilityState==='visible')checkInbox()},600000);
   setInterval(()=>{if(UI.zoom==='week'&&!busy()&&!document.querySelector('.s-veil'))renderView()},300000)})();
 }
