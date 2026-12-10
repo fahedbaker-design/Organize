@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organize"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ececeb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Organize</title>
 <script>/* first run on Studio Core: carry language and theme over from Organize 1.x */try{if(!localStorage.getItem('studio-ui')){var o=JSON.parse(localStorage.getItem('organize-ui')||'{}');if(o.lang||o.theme)localStorage.setItem('studio-ui',JSON.stringify({lang:o.lang==='en'?'en':'ar',theme:o.theme==='dark'?'dark':'light'}))}}catch(e){}</script>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.14.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.15.0">
 <style>
 /* Organize 2 — the calendar on Studio Core (floating cards over a fixed workspace).
    Workspace: the calendar card (#wcard) the full width of the screen, between the top band and the toolbar.
@@ -296,13 +296,13 @@
   </div>
 </div>
 <input type="file" id="fImp" accept=".json,application/json">
-<script src="../Studio-core/1/icons.js?v=1.14.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.14.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.15.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.15.0"></script>
 <script src="wisdom.js"></script>
 <script>
 'use strict';
 {
-const APP_VER='3.2.0';
+const APP_VER='3.2.1';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -945,7 +945,7 @@ function settings(){const S=DB.set;let off=(S.off||[]).slice(),dc=defCat(),hij=S
 /* the GitHub key: one field in its own small window (user rule 2026-12-10); account and repository stay as they are */
 function ghKey(back){const S=DB.set,g=S.gh;
   S$.sheet({back,title:tr('مفتاح GitHub','GitHub key'),body:`<div class="lab2 s-hint">${tr('صندوق Claude وتقويم آبل','Claude inbox and Apple Calendar')}${INF(tr('يُقرأ الصندوق عند الفتح، وعند العودة، وكل 10 دقائق. وبعد كل تعديل تُحفظ نسخة من بياناتك في المستودع ويتحدّث رابط التقويم.','The inbox is read on opening, on return and every 10 minutes. After each change a copy of your data goes to the repository and the calendar link is updated.'))}</div>
-    ${fld(tr('المفتاح','Key'),`<input id="gT" type="password" value="${esc(g.token)}" autocapitalize="off" autocomplete="off" dir="ltr" placeholder="github_pat_…">`)}
+    ${fld(tr('المفتاح','Key'),`<input id="gT" type="password" data-key value="${esc(g.token)}" autocapitalize="off" autocomplete="off" dir="ltr" placeholder="github_pat_…">`)}
     <button class="tog${S.auto?' on':''}" id="gA">${S$.chk(S.auto)}${tr('تطبيق تعديلات Claude مباشرة','Apply Claude’s changes at once')}</button>`,
     foot:`<span class="sp"></span><button class="s-btn w dark" id="gOk">${tr('حفظ','Save')}</button><button class="s-btn w" data-x>${tr('إلغاء','Cancel')}</button>`,onOpen:d=>{let auto=S.auto;
       $('#gA',d).onclick=e=>{auto=!auto;const b=e.currentTarget;b.classList.toggle('on',auto);S$.setChk(b,auto)};
