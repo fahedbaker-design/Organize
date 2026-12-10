@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organize"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ececeb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Organize</title>
 <script>/* first run on Studio Core: carry language and theme over from Organize 1.x */try{if(!localStorage.getItem('studio-ui')){var o=JSON.parse(localStorage.getItem('organize-ui')||'{}');if(o.lang||o.theme)localStorage.setItem('studio-ui',JSON.stringify({lang:o.lang==='en'?'en':'ar',theme:o.theme==='dark'?'dark':'light'}))}}catch(e){}</script>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.13.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.14.0">
 <style>
 /* Organize 2 — the calendar on Studio Core (floating cards over a fixed workspace).
    Workspace: the calendar card (#wcard) the full width of the screen, between the top band and the toolbar.
@@ -270,9 +270,7 @@
         <button class="s-btn" id="bUndo" data-ic="undo-2" data-tk="undo"></button>
         <button class="s-btn" id="bRedo" data-ic="redo-2" data-tk="redo"></button>
         <button class="s-btn" id="bSync" data-ic="refresh-cw" data-tk="inboxNow"></button>
-        <button class="s-btn" id="bNotes" data-ic="message-square-text" data-tk="notesB"></button>
-        <button class="s-btn" id="bSet" data-ic="settings" data-tk="set"></button>
-        <button class="s-btn" id="newt" data-ic="plus" data-tk="newTask"></button>
+        <button class="s-btn" id="bAdd"></button><button class="s-btn" id="bMenu" data-ic="menu" data-tk="menuB"></button>
       </div>
       <div class="obody">
         <div class="s-wbody" id="view"></div>
@@ -285,13 +283,13 @@
   </div>
 </div>
 <input type="file" id="fImp" accept=".json,application/json">
-<script src="../Studio-core/1/icons.js?v=1.13.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.13.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.14.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.14.0"></script>
 <script src="wisdom.js"></script>
 <script>
 'use strict';
 {
-const APP_VER='3.0.2';
+const APP_VER='3.1.0';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -322,7 +320,7 @@ const STR={
   imp:['استيراد ملف','Import file'],impD:['ملف بيانات أو تعديلات يجهّزها Claude، مع إمكانية التراجع · I','A data file or a batch of changes from Claude, with undo · I'],
   ics:['تقويم آبل','Apple Calendar'],icsD:['رابط الاشتراك الذي يوصل المواعيد والتنبيهات إلى تقويم آبل','The subscription link that brings dates and alerts to Apple Calendar'],
   bak:['نسخة احتياطية','Backup'],bakD:['حفظ نسخة كاملة من بياناتك في ملف، أو استعادتها','Save a full copy of your data to a file, or restore one'],
-  set:['الإعدادات','Settings'],setD:['ساعة الموجز، والتنبيهات، ومدد مراحل التقييم، وربط GitHub · ,','Brief time, alerts, assessment stages, GitHub link · ,'],
+  menuB:['القائمة','Menu'],set:['الإعدادات','Settings'],setD:['ساعة الموجز، والتنبيهات، ومدد مراحل التقييم، وربط GitHub · ,','Brief time, alerts, assessment stages, GitHub link · ,'],
   crs:['المساقات واللقاءات المتكررة','Courses and recurring meetings'],crsD:['المواعيد الأسبوعية لكل مساق ولقاء · R','The weekly times of every course and meeting · R'],
   catsEd:['تعديل التصنيفات','Edit categories'],catsEdD:['الأسماء والألوان والترتيب والحذف · C','Names, colours, order and deleting · C'],
   keys:['اختصارات لوحة المفاتيح','Keyboard shortcuts'],keysD:['قائمة الاختصارات · ?','The list of shortcuts · ?'],
@@ -491,7 +489,8 @@ function todayView(){const d=UI.day||today(),T=today(),isT=d===T,now=new Date(),
   const noteC=card(tr('ملاحظة اليوم','Note of the day'),`<textarea class="dnote" data-dnote="${d}" dir="auto" placeholder="${esc(tr('اكتب هنا…','Write here…'))}">${esc(note)}</textarea>`);
   return['',`<div class="tday"><div class="col">${headC}${msC}${noteC}</div><div class="col">${lateC}${schC}</div></div>`]}
 /* 3.0: «ملاحظات» — every day note, newest first, grouped by month, edited in place */
-function notesView(){const L=Object.entries(DB.dayNotes||{}).filter(([d,x])=>x&&x.t&&x.t.trim()).sort((a,b)=>b[0].localeCompare(a[0]));
+let noteNew='';   /* 3.1.0: the note just added with «+» shows while it is still empty */
+function notesView(){const L=Object.entries(DB.dayNotes||{}).filter(([d,x])=>x&&x.t&&(x.t.trim()||d===noteNew)).sort((a,b)=>b[0].localeCompare(a[0]));
   if(!L.length)return['',`<div class="empty"><b>${tr('لا ملاحظات بعد','No notes yet')}</b><div>${tr('اكتب ملاحظة اليوم في صفحة «اليوم» أو بزر +','Write the note of the day on «Today» or with +')}</div></div>`];
   let h='<div class="nlist">',m='';for(const[d,x]of L){const mm=d.slice(0,7);if(mm!==m){m=mm;h+=`<h4>${tr(...MON[D(d).getMonth()])} ${D(d).getFullYear()}</h4>`}
     h+=`<div class="tc2 nrow"><div class="nh"><button class="lnk" data-goday="${d}">${fdate(d,{weekday:'long',day:'numeric',month:'long'})}</button><small>${esc(hijri(d,true))}</small><span class="sp"></span><button class="s-btn" data-ndel="${d}" data-ic="trash-2" data-tk="delNote"></button></div><textarea class="dnote" data-dnote="${d}" dir="auto">${esc(x.t)}</textarea></div>`}
@@ -966,9 +965,8 @@ document.addEventListener('click',e=>{const g=x=>e.target.closest(x);let n;
   if(g('#msAll')){const T=today(),L=msList(T);S$.sheet({title:t('msAllT'),body:`<div class="s-list">${L.map(x=>`<button class="s-li" data-go-t="${x.t.id}"><i class="s-cd" style="--c:${S$.color(col(x.t))}"></i><span class="l">${esc(nm(x.t))}</span><span class="tm">${fdate(x.d,{day:'numeric',month:'short'})} · ${left(x.d)}</span></button>`).join('')||`<div class="s-hint">${tr('لا محطات','No milestones')}</div>`}</div>`,onOpen:d=>d.addEventListener('click',e=>{const b=e.target.closest('[data-go-t]');if(b){S$.closeSheet();UI.zoom='week';select({t:b.dataset.goT},true)}})});return}
   if(n=g('#view [data-addday]')){e.stopPropagation();newTask({s:n.dataset.addday,e:n.dataset.addday});return}
   if(g('#prev')){step(-1);return}if(g('#next')){step(1);return}if(g('#tod')){goToday();return}
-  if(g('#newt')){if(UI.zoom==='notes'){const d=today();DB.dayNotes[d]=DB.dayNotes[d]||{t:' '};render();setTimeout(()=>{const x=$(`[data-dnote="${d}"]`);if(x){x.focus();if(x.value===' ')x.value=''}},60);return}newTask();return}
   if(g('#newt2')){newTask();return}if(g('#bFind')){findOpen();return}
-  if(g('#bSync')){checkInbox(true);if(ghOk())pushAll();return}if(g('#bNotes')){S$.notes();return}if(g('#bSet')){settings();return}
+  if(g('#bSync')){checkInbox(true);if(ghOk())pushAll();return}
   if(g('#bUndo')){undo(false);return}if(g('#bRedo')){undo(true);return}
   if(g('#bCats')){catWin();return}if(g('#bPropX')){propOpen(false);return}
   if(g('#imp2')){$('#fImp').click();return}
@@ -999,6 +997,10 @@ function onVisible(){if(document.visibilityState!=='visible')return;checkInbox()
 document.addEventListener('visibilitychange',onVisible);addEventListener('pageshow',e=>{if(e.persisted)onVisible()});addEventListener('online',()=>{checkInbox();queueSync()});
 
 S$.init({app:'Organize',ver:APP_VER,strings:STR,lang:'ar',stage:'#stage',onLang:()=>render(),onTheme:()=>render(false)});
+/* 3.1.0 (user 2026-12-10, as in Marks 2.4): one «+» for everything the app adds, and ≡ at the end of the top bar for the rest */
+const newNote=()=>{const d=today();DB.dayNotes[d]=DB.dayNotes[d]||{t:' '};noteNew=d;if(UI.zoom!=='notes')setZoom('notes');else render();setTimeout(()=>{const x=$(`[data-dnote="${d}"]`);if(x){x.focus();if(x.value===' ')x.value=''}},60)};
+S$.addMenu($('#bAdd'),()=>[{ic:'calendar-check',t:tr('مهمة','Task'),kbd:'N',act:()=>newTask()},{ic:'book-open-text',t:tr('ملاحظة','Note'),act:newNote},{ic:'tags',t:tr('تصنيف','Category'),act:()=>{catWin();setTimeout(()=>{const b=$('#catNew');if(b)b.click()},0)}}]);
+$('#bMenu').onclick=e=>{e.stopPropagation();S$.pop(e.currentTarget,[{ic:'settings',t:t('set'),kbd:',',act:settings},'-',{ic:'message-square-text',t:t('notesB'),act:()=>S$.notes()},{ic:'keyboard',t:tr('الاختصارات','Shortcuts'),kbd:'?',act:()=>showKeys()}])};
 S$.registerSW('./sw.js');
 /* the start card starts folded (the calendar gets the room); it remembers what you choose */
 (async()=>{idb=await idbOpen();await load();moveOldNotes();lastSaved=dataOf();undoBtns();
