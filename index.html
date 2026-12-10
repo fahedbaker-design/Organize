@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organize"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ececeb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Organize</title>
 <script>/* first run on Studio Core: carry language and theme over from Organize 1.x */try{if(!localStorage.getItem('studio-ui')){var o=JSON.parse(localStorage.getItem('organize-ui')||'{}');if(o.lang||o.theme)localStorage.setItem('studio-ui',JSON.stringify({lang:o.lang==='en'?'en':'ar',theme:o.theme==='dark'?'dark':'light'}))}}catch(e){}</script>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.16.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.17.0">
 <style>
 /* Organize 2 — the calendar on Studio Core (floating cards over a fixed workspace).
    Workspace: the calendar card (#wcard) the full width of the screen, between the top band and the toolbar.
@@ -286,6 +286,7 @@
 .dl{display:flex;flex-direction:column;gap:var(--g)}
 .dlr{display:grid;grid-template-columns:1fr 1fr;gap:var(--g)}
 .dlr3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--g)}
+.dlab.swr{display:flex;align-items:center}.dlab.swr .sp{flex:1}
 .dlab{font-size:var(--fs);font-weight:600;color:var(--ink2);margin-top:4px}
 .crow{display:flex;align-items:center;gap:8px;padding:2px 0;background:var(--card)}
 .crow.dragging{opacity:.9;box-shadow:var(--sh);border-radius:var(--rb);position:relative;z-index:2}
@@ -335,13 +336,13 @@
   </div>
 </div>
 <input type="file" id="fImp" accept=".json,application/json">
-<script src="../Studio-core/1/icons.js?v=1.16.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.16.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.17.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.17.0"></script>
 <script src="wisdom.js"></script>
 <script>
 'use strict';
 {
-const APP_VER='3.3.0';
+const APP_VER='3.3.1';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -383,7 +384,7 @@ const STR={
   search:['بحث','Search']
 };
 const t=k=>S$.t(k);
-const INF=txt=>`<button class="inf" data-info="${esc(txt)}" aria-label="${esc(tr('شرح','Explanation'))}">${S$.ic('info')}</button>`;
+const INF=txt=>S$.inf(txt);   /* 3.3.1: the core's ⓘ (rule 16) */
 function infoBub(el){const old=$('#bub');if(old){const same=old.dataset.for===el.dataset.info;old.remove();if(same)return}const b=document.createElement('div');b.id='bub';b.className='bub';b.dataset.for=el.dataset.info;b.dir=rtl()?'rtl':'ltr';b.textContent=el.dataset.info;document.body.appendChild(b);
   const r=el.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;let x=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=r.top-h-6;b.style.left=x+'px';b.style.top=y+'px'}
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('[data-info]');if(i){e.preventDefault();e.stopPropagation();infoBub(i);return}const b=$('#bub');if(b)b.remove()},true);
@@ -978,13 +979,13 @@ function settings(){const S=DB.set;let off=(S.off||[]).slice(),dc=defCat(),hij=S
     <div class="dlr">${fld(tr('من','From'),hrs('sH0',+S.h0||6,0,12))}${fld(tr('إلى','To'),hrs('sH1',+S.h1||24,13,24))}</div>
     <div class="dlab">${tr('التصنيف الافتراضي','Default category')}</div>
     <div class="s-grid"><button class="s-sel c2" id="sDef"><i class="sw" style="background:${S$.color(catOf(defCat()).c)}"></i><span class="v">${esc(nm(catOf(defCat())))}</span>${ic('chevron-down')}</button><span></span></div>
-    <div class="dlab lab2">${tr('التاريخ الهجري','Hijri date')}${INF(tr('حساب أم القرى. بداية الشهر في فلسطين تتبع إعلان دار الإفتاء الفلسطينية، فعدّله بيوم عند الحاجة.','Umm al-Qura. In Palestine the month starts with the Dar al-Ifta announcement; adjust by a day when needed.'))}</div>
-    <div class="dlr"><div class="s-seg" id="sHij"><button data-v="1" class="${S.hij===false?'':'on'}">${tr('إظهار','Show')}</button><button data-v="0" class="${S.hij===false?'on':''}">${tr('إخفاء','Hide')}</button></div><div class="s-seg" id="sHo">${[-1,0,1].map(x=>`<button data-v="${x}" class="${(+S.hijOff||0)===x?'on':''}">${x>0?'+1':x}</button>`).join('')}</div></div>
-    <div class="acts"><button class="s-li" id="sIcs">${ic('calendar-arrow-up')}<span class="l">${t('ics')}</span></button><button class="s-li" id="sKey">${ic('lock-keyhole')}<span class="l">${tr('مفتاح GitHub','GitHub key')}</span><span class="tm">${ghOk()?tr('مربوط','Linked'):tr('غير مربوط','Not linked')}</span></button><button class="s-li" id="sBak">${ic('archive')}<span class="l">${t('bak')}</span></button><button class="s-li" id="sKeys">${ic('keyboard')}<span class="l">${t('keys')}</span></button></div>`,
+    <div class="dlab lab2 swr">${tr('التاريخ الهجري','Hijri date')}${INF(tr('حساب أم القرى. بداية الشهر في فلسطين تتبع إعلان دار الإفتاء الفلسطينية، فعدّله بيوم عند الحاجة.','Umm al-Qura. In Palestine the month starts with the Dar al-Ifta announcement; adjust by a day when needed.'))}<span class="sp"></span>${S$.sw(S.hij!==false,'id="sHij"')}</div>
+    <div class="dlr" id="sHoR"${S.hij===false?' hidden':''}><div class="s-seg" id="sHo">${[-1,0,1].map(x=>`<button data-v="${x}" class="${(+S.hijOff||0)===x?'on':''}">${x>0?'+1':x}</button>`).join('')}</div></div>
+    ${S$.setRow({label:tr('مفتاح GitHub','GitHub key'),value:ghOk()?tr('مربوط','Linked'):tr('غير مربوط','Not linked'),end:`<button class="s-btn w" id="sKey">${ghOk()?tr('تغيير','Change'):tr('ربط','Link')}</button>`})}<div class="acts"><button class="s-li" id="sIcs">${ic('calendar-arrow-up')}<span class="l">${t('ics')}</span></button><button class="s-li" id="sBak">${ic('archive')}<span class="l">${t('bak')}</span></button><button class="s-li" id="sKeys">${ic('keyboard')}<span class="l">${t('keys')}</span></button></div>`,
     foot:`<span class="sp"></span><button class="s-btn w dark" id="sOk">${tr('حفظ','Save')}</button><button class="s-btn w" data-x>${tr('إلغاء','Cancel')}</button>`,onOpen:d=>{
       $('#sLang',d).addEventListener('change',e=>S$.setLang(e.detail.value));
       $('#sDef',d).onclick=e=>S$.select(e.currentTarget,DB.cats.map(c=>({v:c.id,t:nm(c),sw:S$.color(c.c)})),dc,v=>{dc=v;const c=catOf(v),bt=$('#sDef',d);bt.querySelector('.v').textContent=nm(c);bt.querySelector('.sw').style.background=S$.color(c.c)});
-      $('#sHij',d).addEventListener('change',e=>{hij=e.detail.value==='1'});$('#sHo',d).addEventListener('change',e=>{ho=+e.detail.value});$('#sTheme',d).addEventListener('change',e=>S$.setTheme(e.detail.value));
+      $('#sHij',d).addEventListener('change',e=>{hij=!!e.detail.value;$('#sHoR',d).hidden=!hij});$('#sHo',d).addEventListener('change',e=>{ho=+e.detail.value});$('#sTheme',d).addEventListener('change',e=>S$.setTheme(e.detail.value));
       $$('[data-off]',d).forEach(b=>b.onclick=()=>{const i=+b.dataset.off,on=!off.includes(i);off=on?[...off,i]:off.filter(x=>x!==i);b.classList.toggle('on',on);S$.setChk(b,on)});
       $('#sIcs',d).onclick=()=>{S$.closeSheet();calendar(true)};$('#sKey',d).onclick=()=>{S$.closeSheet();ghKey(true)};$('#sBak',d).onclick=()=>{S$.closeSheet();backup(true)};$('#sKeys',d).onclick=()=>{S$.closeSheet();showKeys(true)};
       $('#sOk',d).onclick=()=>{const v=id=>$('#'+id,d).value;
