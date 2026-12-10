@@ -39,17 +39,18 @@
 .thead .th1{display:flex;align-items:center;gap:16px;justify-content:space-between}.thead .dn,.thead .clk{display:flex;align-items:center;gap:10px}.thead .dn b,.thead .clk b{font-size:var(--fd);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.thead .dn span{font-size:var(--fs);color:var(--ink3);line-height:1.4}.thead .clk{flex-direction:column;align-items:flex-end;gap:6px}.thead .clk span{display:flex;align-items:center;gap:6px;font-size:var(--f);color:var(--ink2)}
 .thead .d2{font-size:var(--fs);color:var(--ink3)}
 /* 3.1.0: the picture of the day behind the head (season + hour) */
-.thead{padding-top:0;overflow:hidden}
-.tban{position:relative;margin:0 -16px 4px;height:200px;display:flex;flex-direction:column;justify-content:flex-start}
-.tban>.scn{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 100%;transition:opacity 1.2s ease}
-.tban>.th1{position:relative;z-index:2;padding:16px 16px 0;color:#1d2433}
-.tban::after{content:'';position:absolute;inset:0 0 40% 0;z-index:1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0))}
-.tban.dk::after{background:linear-gradient(rgba(8,16,40,.35),rgba(8,16,40,0))}
+.thead{padding:0;overflow:hidden}
+/* the whole head is the picture, at its own 3:2, every detail in view; the text sits in the sky (user 2026-12-10) */
+.tban{position:relative;aspect-ratio:3/2;display:flex;flex-direction:column;gap:10px;padding:16px;color:#1d2433}
+.tban>.scn{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;transition:opacity 1.2s ease}
+.tban>.th1,.tban>.tinf{position:relative;z-index:2}
+.tban::after{content:'';position:absolute;inset:0 0 45% 0;z-index:1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0))}
+.tban.dk{color:#f4f2ea}.tban.dk::after{background:linear-gradient(rgba(8,16,40,.3),rgba(8,16,40,0))}
 .tban .dn span,.tban .clk span{color:inherit;opacity:.8}
-.tban.dk>.th1{color:#f4f2ea}
 .tban .clk span{background:rgba(255,255,255,.6);border-radius:12px;padding:2px 10px;opacity:1}.tban.dk .clk span{background:rgba(8,16,40,.45)}
-.tban>.th1 b{text-shadow:0 1px 8px rgba(255,255,255,.35)}
-.tban.dk>.th1 b{text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.tban .th1 b{text-shadow:0 1px 8px rgba(255,255,255,.35)}.tban.dk .th1 b{text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.tban .tinf .d2,.tban .wis small{color:inherit;opacity:.75}
+.tban .wis{max-width:36em}
 .wis{font-size:var(--f);line-height:1.7;margin:4px 0 0}.wis small{display:block;font-size:var(--fs);color:var(--ink3);margin-top:2px}
 .l1{--lc:#f8d34a}.l2{--lc:color-mix(in srgb,#f8d34a 50%,#ee9234)}.l3{--lc:#ee9234}.l4{--lc:color-mix(in srgb,#ee9234 50%,#e84136)}.l5{--lc:#e84136}.zero{--lc:var(--line2)}
 .mbar2{background:var(--lc)}
@@ -497,10 +498,9 @@ function todayView(){const d=UI.day||today(),T=today(),isT=d===T,now=new Date(),
   const card=(title,body,extra)=>`<div class="tc2"><h3>${title}<span class="sp"></span>${extra||''}</h3>${body}</div>`;
   const hr=now.getHours(),dd=D(d);
   const SC=scene(d,isT?nh:10),am=nh>=3&&nh<12;
-  const headC=`<div class="tc2 thead"><div class="tban${SC.dark?' dk':''}" id="tban">${SC.svg}<div class="th1"><div class="dn"><b>${dd.getDate()}</b><span>${fdate(d,{weekday:'long'})}<br>${tr(...MON[dd.getMonth()])} ${dd.getFullYear()}</span></div>${isT?`<div class="clk"><b id="clk">${hr}:${String(now.getMinutes()).padStart(2,'0')}</b><span>${ic(SC.up?'sun':'moon')}${(isT?am:true)?tr('صباح الخير','Good morning'):tr('مساء الخير','Good evening')}</span></div>`:''}</div></div>
-    <div class="d2">${esc(hijri(d))}</div>
-    ${W?`<p class="wis">${esc(W[1])}<small>${esc(W[2])}</small></p>`:''}
-    <div class="d2">${h?`${Math.round(h*10)/10} ${tr('ساعة','h')} · `:''}${items.filter(x=>!x.cx).length} ${tr('مواعيد','items')}</div></div>`;
+  const headC=`<div class="tc2 thead"><div class="tban${SC.dark?' dk':''}" id="tban">${SC.svg}<div class="th1"><div class="dn"><b>${dd.getDate()}</b><span>${fdate(d,{weekday:'long'})}<br>${tr(...MON[dd.getMonth()])} ${dd.getFullYear()}</span></div>${isT?`<div class="clk"><b id="clk">${hr}:${String(now.getMinutes()).padStart(2,'0')}</b><span>${ic(SC.up?'sun':'moon')}${(isT?am:true)?tr('صباح الخير','Good morning'):tr('مساء الخير','Good evening')}</span></div>`:''}</div>
+    <div class="tinf"><div class="d2">${esc(hijri(d))} · ${h?`${Math.round(h*10)/10} ${tr('ساعة','h')} · `:''}${items.filter(x=>!x.cx).length} ${tr('مواعيد','items')}</div>
+    ${W?`<p class="wis">${esc(W[1])}<small>${esc(W[2])}</small></p>`:''}</div></div></div>`;
   const schC=card(tr('الجدول','Schedule'),items.length?items.map(x=>{const cur=isT&&x.s<=nh&&nh<x.e,past=isT&&x.e<=nh;return `<div class="trow${cur?' cur':''}${past?' past':''}${x.cx?' cx':''}" ${x.t?`data-tid="${x.t}"`:`data-gok="${esc(x.k)}"`}><span class="tm">${hm(x.s)}–${hm(x.e)}</span><i class="s-cd" style="--c:${S$.color(x.c)}"></i><span class="l">${esc(x.txt)}</span>${x.p!=null&&!x.cx?`<span class="tm" style="min-width:0">${x.p}%</span>`:''}</div>`}).join(''):`<div class="s-hint">${tr('لا مواعيد بساعات','Nothing with hours')}</div>`);
   const late=isT?DB.tasks.filter(t=>t.time&&t.s<T&&pct(t)<100&&!t._new&&!t.cancel).sort((a,b)=>a.s.localeCompare(b.s)||a.time[0]-b.time[0]):[];
   const lateC=late.length?card(tr('من أمس','Left from before'),late.map(t=>`<div class="trow" data-rv="${t.id}"><span class="tm">${fdate(t.s,{day:'numeric',month:'short'})}</span><i class="s-cd" style="--c:${S$.color(col(t))}"></i><span class="l" data-tid="${t.id}">${esc(nm(t))}</span><button class="s-btn w" data-a="done">${tr('تم','Done')}</button><button class="s-btn w dark" data-a="move">${tr('ترحيل','Carry over')}</button><button class="s-btn w" data-a="drop">${tr('إلغاء','Cancel')}</button></div>`).join('')):'';
