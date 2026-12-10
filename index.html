@@ -38,6 +38,15 @@
 .tc2>h3 .sp{flex:1}
 .thead .th1{display:flex;align-items:center;gap:16px;justify-content:space-between}.thead .dn,.thead .clk{display:flex;align-items:center;gap:10px}.thead .dn b,.thead .clk b{font-size:var(--fd);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.thead .dn span{font-size:var(--fs);color:var(--ink3);line-height:1.4}.thead .clk{flex-direction:column;align-items:flex-end;gap:6px}.thead .clk span{display:flex;align-items:center;gap:6px;font-size:var(--f);color:var(--ink2)}
 .thead .d2{font-size:var(--fs);color:var(--ink3)}
+/* 3.1.0: the picture of the day behind the head (season + hour) */
+.thead{padding-top:0;overflow:hidden}
+.tban{position:relative;margin:0 -16px 4px;height:184px;display:flex;flex-direction:column;justify-content:flex-start}
+.tban>.scn{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tban>.th1{position:relative;padding:16px 16px 0;color:#1d2433}
+.tban .dn span,.tban .clk span{color:inherit;opacity:.8}
+.tban.dk>.th1{color:#f4f2ea}
+.tban>.th1 b{text-shadow:0 1px 8px rgba(255,255,255,.35)}
+.tban.dk>.th1 b{text-shadow:0 1px 10px rgba(0,0,0,.35)}
 .wis{font-size:var(--f);line-height:1.7;margin:4px 0 0}.wis small{display:block;font-size:var(--fs);color:var(--ink3);margin-top:2px}
 .l1{--lc:#f8d34a}.l2{--lc:color-mix(in srgb,#f8d34a 50%,#ee9234)}.l3{--lc:#ee9234}.l4{--lc:color-mix(in srgb,#ee9234 50%,#e84136)}.l5{--lc:#e84136}.zero{--lc:var(--line2)}
 .mbar2{background:var(--lc)}
@@ -473,11 +482,54 @@ function pickWisdom(d){const W=window.ORG_WISDOM||[];if(!W.length)return null;co
   if(i==null||i>=W.length){if(!w.order.length||w.pos>=w.order.length){w.order=[...W.keys()].sort(()=>Math.random()-.5);w.pos=0}i=w.order[w.pos++];w.days[d]=i;save(false,true)}return W[i]}
 function dayItems(d){const L=[];for(const o of occ(d,d))L.push({s:o.s,e:o.e,txt:nm(o.ser),c:serCol(o.ser),k:o.k,cx:o.cancel});
   for(const t of VT())if(t.time&&t.s===d)L.push({s:t.time[0],e:t.time[1],txt:nm(t),c:col(t),t:t.id,cx:t.cancel,p:pct(t)});return L.sort((a,b)=>a.s-b.s)}
+/* 3.1.0 (user 2026-12-10, after Google Calendar): a calm picture behind the head of «اليوم» that follows the season and the hour:
+   sky from night to dawn, day and dusk; sun or moon on its arc; hills green in winter, flowering in spring, golden in summer, ochre in autumn.
+   Drawn here (app content, not a UI element), seeded by the date so each day differs a little. */
+function scene(d,hr){const dd=D(d),m=dd.getMonth(),doy=Math.round((dd-new Date(dd.getFullYear(),0,1))/864e5),c=Math.cos(2*Math.PI*(doy-172)/365),
+  rise=6.05-.6*c,set=17.9+1.2*c;   /* near Gaza: winter 6:40–16:40, summer 5:25–19:05 (standard time) */
+  let sd=0;for(const ch of d)sd=(sd*31+ch.charCodeAt(0))>>>0;const rnd=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
+  const NIGHT=['#0e1b38','#28406b'],DAWN=['#6f7fb6','#f5b98c'],DAY=['#79bfee','#dcf0fb'];
+  const mix=(a,b,k)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+  const mx=(P,Q,k)=>[mix(P[0],Q[0],k),mix(P[1],Q[1],k)],cl=k=>Math.max(0,Math.min(1,k));
+  const dist=Math.min(Math.abs(hr-rise),Math.abs(hr-set)),up=hr>rise&&hr<set;
+  let sky,dark;   /* dark: 0 day … 1 night */
+  if(up){sky=dist<1.2?mx(DAWN,DAY,cl(dist/1.2)):DAY;dark=dist<1.2?(1-dist/1.2)*.25:0}
+  else{sky=dist<1?mx(DAWN,NIGHT,cl(dist)):NIGHT;dark=.25+.75*cl(dist)}
+  const W=600,H=170,ss=m===11||m<2?0:m<5?1:m<8?2:3;   /* 0 winter · 1 spring · 2 summer · 3 autumn */
+  const HL=[['#a3cba6','#74b07f','#4f9461'],['#b0d79e','#82c06f','#5ea654'],['#ecdca4','#dec47c','#c8a65a'],['#dcc7a4','#c6a77c','#a98b5f']][ss].map(x=>mix(x,'#0a1430',dark*.6)),TR=mix(ss===2?'#8d9a62':'#7f9a68','#0a1430',dark*.6);
+  const hill=(base,amp,col)=>{const f1=.006+rnd()*.006,f2=.017+rnd()*.01,p1=rnd()*6,p2=rnd()*6;let s=`M0 ${H}`;for(let x=0;x<=W;x+=10)s+=` L${x} ${(base+amp*Math.sin(x*f1+p1)+amp*.35*Math.sin(x*f2+p2)).toFixed(1)}`;return `<path d="${s} L${W} ${H}Z" fill="${col}"/>`};
+  let g=`<defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+    <radialGradient id="sunG"><stop offset="0" stop-color="#fff3c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#skyG)"/>`;
+  /* the sun travels from the end side (east) to the start side; the moon crosses the night sky */
+  const rtl=document.documentElement.dir!=='ltr';
+  if(dark>.55){for(let i=0;i<26;i++){const x=rnd()*W,y=rnd()*H*.55,r=.6+rnd()*1.1;g+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(.35+rnd()*.5)*cl((dark-.55)/.3)}"/>`}
+    const nl=24-set+rise,k=((hr-set+24)%24)/nl,x=(rtl?1-k:k)*W*.8+W*.1,y=H*.5-Math.sin(Math.PI*cl(k))*H*.32,ph=((doy+dd.getFullYear()*365.25-11.4)%29.53)/29.53;
+    g+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="26" fill="url(#sunG)" opacity=".35"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="11" fill="#f4f0dc"/><circle cx="${(x+(ph<.5?-1:1)*(6+10*Math.abs(.5-ph)*2)).toFixed(1)}" cy="${(y-2).toFixed(0)}" r="10.5" fill="${sky[0]}" opacity="${(Math.abs(.5-ph)*2*.95).toFixed(2)}"/>`}
+  else{const k=cl((hr-rise+.6)/(set-rise+1.2)),x=(rtl?k:1-k)*W*.84+W*.08,y=H*.62-Math.sin(Math.PI*k)*H*.5,low=1-cl(Math.sin(Math.PI*k)*2.2);
+    g+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="46" fill="url(#sunG)"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="15" fill="${mix('#ffd95c','#ff9a5a',low)}"/>`}
+  /* clouds: more in winter and autumn */
+  const nc=[3,1,0,2][ss]+(rnd()<.5?1:0);for(let i=0;i<nc;i++){const x=rnd()*W,y=16+rnd()*40,s=.7+rnd()*.6,o=(dark>.6?.18:.85)*(ss===0?.9:1);
+    g+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})" fill="${dark>.6?'#c9d3ea':'#fff'}" opacity="${o.toFixed(2)}"><ellipse cx="0" cy="8" rx="34" ry="9"/><ellipse cx="-12" cy="2" rx="14" ry="11"/><ellipse cx="8" cy="0" rx="17" ry="14"/></g>`}
+  if(dark<.3&&rnd()<.7){const bx=rnd()*W*.6+W*.2,by=30+rnd()*30;for(let i=0;i<3;i++){const x=bx+i*14+rnd()*6,y=by+(i%2)*7;g+=`<path d="M${x-5} ${y} q2.5 -3 5 0 q2.5 -3 5 0" fill="none" stroke="#3b4660" stroke-width="1.1" opacity=".55"/>`}}
+  g+=hill(104,12,HL[0])+hill(122,10,HL[1]);
+  /* near hill with an olive tree and the season's touch */
+  const nb=144,tx=(rtl?.2:.8)*W+(rnd()-.5)*60;g+=hill(nb,7,HL[2]);
+  const ty=nb-6;g+=`<path d="M${tx} ${ty+8} q-2 -14 1 -24 M${tx} ${ty-6} q-7 -5 -12 -12 M${tx+1} ${ty-10} q6 -6 9 -12" stroke="#6b5844" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  for(const[a,b,r]of[[-14,-22,12],[0,-30,14],[13,-22,12],[-6,-14,10],[8,-12,9]])g+=`<ellipse cx="${tx+a}" cy="${ty+b}" rx="${r}" ry="${r*.72}" fill="${TR}"/>`;
+  g+=`<g opacity="${(1-dark*.6).toFixed(2)}">`;
+  if(ss===1)for(let i=0;i<40;i++){const x=rnd()*W,y=nb+6+rnd()*(H-nb-10);g+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1.6+rnd()*1.4).toFixed(1)}" fill="${rnd()<.7?'#e2483d':'#f5f0e6'}"/>`}
+  if(ss===2)for(let i=0;i<70;i++){const x=rnd()*W,y=nb+8+rnd()*(H-nb-10);g+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l1.5 -7" stroke="#b78f45" stroke-width="1.2"/>`}
+  if(ss===3)for(let i=0;i<14;i++){const x=rnd()*W,y=nb+6+rnd()*(H-nb-10);g+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="2.4" ry="1.3" fill="${rnd()<.5?'#c46a32':'#d9a03c'}"/>`}
+  if(ss===0)for(let i=0;i<22;i++){const x=rnd()*W,y=nb+6+rnd()*(H-nb-10);g+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l-2 -5 M${x.toFixed(0)} ${y.toFixed(0)} l2 -5" stroke="#3f8150" stroke-width="1.2"/>`}
+  g+='</g>';
+  return{up,svg:`<svg class="scn" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${g}</svg>`,dark:dark>.45}}
 function todayView(){const d=UI.day||today(),T=today(),isT=d===T,now=new Date(),nh=now.getHours()+now.getMinutes()/60,h=dayLoad(d),items=dayItems(d);
   const W=pickWisdom(d),ms=msList(T).slice(0,6);
   const card=(title,body,extra)=>`<div class="tc2"><h3>${title}<span class="sp"></span>${extra||''}</h3>${body}</div>`;
-  const hr=now.getHours(),am=hr>=5&&hr<17,dd=D(d);
-  const headC=`<div class="tc2 thead"><div class="th1"><div class="dn"><b>${dd.getDate()}</b><span>${fdate(d,{weekday:'long'})}<br>${tr(...MON[dd.getMonth()])} ${dd.getFullYear()}</span></div>${isT?`<div class="clk"><b id="clk">${hr}:${String(now.getMinutes()).padStart(2,'0')}</b><span>${ic(am?'sun':'moon')}${am?tr('صباح الخير','Good morning'):tr('مساء الخير','Good evening')}</span></div>`:''}</div>
+  const hr=now.getHours(),dd=D(d);
+  const SC=scene(d,isT?nh:10),am=SC.up&&nh<12;
+  const headC=`<div class="tc2 thead"><div class="tban${SC.dark?' dk':''}" id="tban">${SC.svg}<div class="th1"><div class="dn"><b>${dd.getDate()}</b><span>${fdate(d,{weekday:'long'})}<br>${tr(...MON[dd.getMonth()])} ${dd.getFullYear()}</span></div>${isT?`<div class="clk"><b id="clk">${hr}:${String(now.getMinutes()).padStart(2,'0')}</b><span>${ic(SC.up?'sun':'moon')}${am?tr('صباح الخير','Good morning'):tr('مساء الخير','Good evening')}</span></div>`:''}</div></div>
     <div class="d2">${esc(hijri(d))}</div>
     ${W?`<p class="wis">${esc(W[1])}<small>${esc(W[2])}</small></p>`:''}
     <div class="d2">${h?`${Math.round(h*10)/10} ${tr('ساعة','h')} · `:''}${items.filter(x=>!x.cx).length} ${tr('مواعيد','items')}</div></div>`;
@@ -1009,7 +1061,8 @@ S$.registerSW('./sw.js');
   render();new ResizeObserver(()=>requestAnimationFrame(dayWidth)).observe($('#view'));
   hashAct();checkInbox();clearInterval(inboxT);inboxT=setInterval(()=>{if(document.visibilityState==='visible')checkInbox()},600000);
   setInterval(()=>{if(UI.zoom==='week'&&!busy()&&!document.querySelector('.s-veil'))renderView()},300000);
-  setInterval(()=>{const c=$('#clk');if(c){const n=new Date();c.textContent=`${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}`}},15000)})();
+  setInterval(()=>{const c=$('#clk');if(c){const n=new Date();c.textContent=`${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}`;
+    const b=$('#tban');if(b&&n.getMinutes()%5===0&&b.dataset.m!==String(n.getMinutes())){b.dataset.m=n.getMinutes();const S=scene(today(),n.getHours()+n.getMinutes()/60);b.querySelector('.scn').outerHTML=S.svg;b.classList.toggle('dk',S.dark)}}},15000)})();
 }
 </script>
 </body></html>
