@@ -1,7 +1,7 @@
 /* Organize service worker: network first with revalidation (new versions arrive on return), cache when offline.
    Studio Core files are versioned (?v=…), so they are kept cache-first and the app opens offline.
    Deletes only its own caches. Never touches GitHub API or gist traffic. */
-const V='organize-3.2.1';
+const V='organize-3.2.2';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./wisdom.js',
   './scene/dawn.webp','./scene/morning.webp','./scene/noon.webp','./scene/afternoon.webp','./scene/sunset.webp','./scene/night.webp',
   '../Studio-core/1/studio.css?v=1.15.0','../Studio-core/1/icons.js?v=1.15.0','../Studio-core/1/studio.js?v=1.15.0'];

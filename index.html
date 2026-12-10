@@ -302,7 +302,7 @@
 <script>
 'use strict';
 {
-const APP_VER='3.2.1';
+const APP_VER='3.2.2';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -326,7 +326,7 @@ const STR={
   prev:['السابق','Previous'],prevD:['الأسبوع أو الشهر أو السنة التي قبل هذه · ←','The week, month or year before · ←'],
   next:['التالي','Next'],nextD:['الأسبوع أو الشهر أو السنة التي بعد هذه · →','The week, month or year after · →'],
   cats:['التصنيفات','Categories'],alert2:['تنبيه آخر','Another alert'],alert2D:['تنبيه ثانٍ لهذا الموعد','A second alert for this item'],catsD:['إظهارها وإخفاؤها، وأسماؤها وألوانها وترتيبها','Show or hide them; names, colours and order'],tNav:['لوحة التنقل','Navigator'],tNavD:['التصنيفات واللقاءات المتكررة والمزامنة وقائمة التطبيق','Categories, recurring meetings, sync and the app menu'],
-  propT:['الخصائص','Properties'],delCat:['حذف التصنيف','Delete the category'],rename:['تعديل الاسم','Rename'],msAllT:['كل المحطات','All milestones'],delNote:['حذف الملاحظة','Delete the note'],todayT:['اليوم','Today'],notesT:['ملاحظات','Notes'],findB:['بحث','Search'],notesB:['ملاحظات التعديل','Notes for changes'],
+  propT:['الخصائص','Properties'],delCat:['حذف التصنيف','Delete the category'],rename:['تعديل الاسم','Rename'],msAllT:['كل المحطات','All milestones'],delNote:['حذف الملاحظة','Delete the note'],todayT:['اليوم','Today'],notesT:['ملاحظات','Notes'],findB:['بحث','Search'],
   today:['اليوم','Today'],todayD:['يضع اليوم أول عمود؛ وضغطة ثانية تعيد الأسبوع كاملًا من السبت · T','Puts today in the first column; press again for the full week from Saturday · T'],
   newTask:['مهمة جديدة','New task'],newTaskD:['مهمة أو جلسة؛ أو اسحب على الساعات الفارغة لتحديد وقتها · N','A task or session; or drag over empty hours to set its time · N'],
   brief:['موجز اليوم','Today brief'],briefD:['موجز اليوم المحدد (أو اليوم) في الخصائص · B','The brief of the selected day (or today) in Properties · B'],
@@ -1020,7 +1020,7 @@ S$.init({app:'Organize',ver:APP_VER,strings:STR,lang:'ar',stage:'#stage',onLang:
 /* 3.1.0 (user 2026-12-10, as in Marks 2.4): one «+» for everything the app adds, and ≡ at the end of the top bar for the rest */
 const newNote=()=>{const d=today();DB.dayNotes[d]=DB.dayNotes[d]||{t:' '};noteNew=d;if(UI.zoom!=='notes')setZoom('notes');else render();setTimeout(()=>{const x=$(`[data-dnote="${d}"]`);if(x){x.focus();if(x.value===' ')x.value=''}},60)};
 S$.addMenu($('#bAdd'),()=>[{ic:'calendar-check',t:tr('مهمة','Task'),kbd:'N',act:()=>newTask()},{ic:'book-open-text',t:tr('ملاحظة','Note'),act:newNote},{ic:'tags',t:tr('تصنيف','Category'),act:()=>{catWin();setTimeout(()=>{const b=$('#catNew');if(b)b.click()},0)}}]);
-$('#bMenu').onclick=e=>{e.stopPropagation();S$.pop(e.currentTarget,[{ic:'settings',t:t('set'),kbd:',',act:settings},'-',{ic:'message-square-text',t:t('notesB'),act:()=>S$.notes()},{ic:'keyboard',t:tr('الاختصارات','Shortcuts'),kbd:'?',act:()=>showKeys()}])};
+$('#bMenu').onclick=e=>{e.stopPropagation();S$.pop(e.currentTarget,[{ic:'settings',t:t('set'),kbd:',',act:settings},'-',{ic:'keyboard',t:tr('الاختصارات','Shortcuts'),kbd:'?',act:()=>showKeys()}])};
 S$.registerSW('./sw.js');
 /* the start card starts folded (the calendar gets the room); it remembers what you choose */
 (async()=>{idb=await idbOpen();await load();moveOldNotes();lastSaved=dataOf();undoBtns();
