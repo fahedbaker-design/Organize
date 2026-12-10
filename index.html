@@ -39,8 +39,6 @@
 .tc2>h3 .sp{flex:1}
 .thead .d1{font-size:var(--fh);font-weight:700}
 .thead .d2{font-size:var(--fs);color:var(--ink3)}
-@font-face{font-family:"KFGQPC Hafs";src:url(quran-hafs.woff2) format("woff2");font-display:swap}
-.wis.qv{font-family:"KFGQPC Hafs",var(--font,system-ui);font-size:var(--fh);line-height:2}.wis.qv small{font-family:var(--font,system-ui)}
 .wis{font-size:var(--f);line-height:1.7;margin:4px 0 0}.wis small{display:block;font-size:var(--fs);color:var(--ink3);margin-top:2px}
 .wk7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end;height:44px}
 .wk7 button{border:0;background:none;padding:0;display:flex;flex-direction:column;gap:3px;align-items:stretch;cursor:pointer;color:var(--ink3);font-size:var(--fs)}
@@ -93,6 +91,7 @@
 .phead .pt small{font-size:var(--fs);color:var(--ink3)}
 .phead .pt small:empty{display:none}
 #navBody>.s-sec:first-child .s-st{padding-inline-end:4px}
+#bNavX{margin-inline-end:-16px}
 .flags{display:flex;flex-direction:column}
 .offs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
 .slr2{display:grid;grid-template-columns:1.2fr 1fr 1.3fr 32px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -307,7 +306,7 @@
 <script>
 'use strict';
 {
-const APP_VER='3.0.0';
+const APP_VER='3.0.1';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -487,7 +486,7 @@ function month(){const a=D(UI.anchor),m0=iso(new Date(a.getFullYear(),a.getMonth
   const body=`<div class="mw2" style="grid-template-rows:repeat(${nW},minmax(118px,1fr))">${wk.map(w0=>`<div class="mrow2">${[...Array(7)].map((_,i)=>cell(add(w0,i))).join('')}</div>`).join('')}</div>`;
   return[head,body]}
 /* 3.0: «اليوم» — the first page: the day's head (dates, wisdom, load), what matters, the schedule, what is due, what is left from before, milestones, the day's note */
-function pickWisdom(d){const W=window.ORG_WISDOM||[];if(!W.length)return null;const w=DB.wis;let i=w.days[d];
+function pickWisdom(d){const W=window.ORG_WISDOM||[];if(!W.length)return null;const w=DB.wis,V=window.ORG_WISDOM_V||1;if(w.v!==V){w.v=V;w.order=[];w.pos=0;w.days={}}let i=w.days[d];
   if(i==null||i>=W.length){if(!w.order.length||w.pos>=w.order.length){w.order=[...W.keys()].sort(()=>Math.random()-.5);w.pos=0}i=w.order[w.pos++];w.days[d]=i;save(false,true)}return W[i]}
 function dayItems(d){const L=[];for(const o of occ(d,d))L.push({s:o.s,e:o.e,txt:nm(o.ser),c:serCol(o.ser),k:o.k,cx:o.cancel});
   for(const t of VT())if(t.time&&t.s===d)L.push({s:t.time[0],e:t.time[1],txt:nm(t),c:col(t),t:t.id,cx:t.cancel,p:pct(t)});return L.sort((a,b)=>a.s-b.s)}
@@ -495,7 +494,7 @@ function todayView(){const d=UI.day||today(),T=today(),isT=d===T,now=new Date(),
   const W=pickWisdom(d),w0=satOf(d),ms=msList(T).slice(0,6);
   const card=(title,body,extra)=>`<div class="tc2"><h3>${title}<span class="sp"></span>${extra||''}</h3>${body}</div>`;
   const headC=`<div class="tc2 thead"><div class="d1">${fdate(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><div class="d2">${esc(hijri(d))}</div>
-    ${W?`<p class="wis${W[0]==='q'?' qv':''}">${W[0]==='q'?'﴿':''}${esc(W[1])}${W[0]==='q'?'﴾':''}<small>${esc(W[2])}</small></p>`:''}
+    ${W?`<p class="wis">${esc(W[1])}<small>${esc(W[2])}</small></p>`:''}
     <div class="d2">${h?`${Math.round(h*10)/10} ${tr('ساعة','h')} · `:''}${items.filter(x=>!x.cx).length} ${tr('مواعيد','items')}</div>
     <div class="wk7">${[...Array(7)].map((_,i)=>{const x=add(w0,i),hh=dayLoad(x);return `<button class="${lvl(hh)}${x===d?' on':''}" data-goday="${x}"><i style="height:${Math.max(4,Math.min(28,hh/8*28))}px"></i>${D(x).getDate()}</button>`}).join('')}</div></div>`;
   const top=VT().filter(t=>!t.cancel&&pct(t)<100&&((t.main&&t.s<=d&&t.e>=d)||(!isAcad(t)&&t.e===d))).slice(0,3);
@@ -577,9 +576,10 @@ function subList(arr,owner){const done=arr.filter(x=>x.done).length;
   return `<div class="s-list" data-subs="${owner}">${arr.map((s,i)=>`<div class="s-li two${s.done?' done':''}" data-si="${i}"><button class="chk" data-sub="${i}" aria-label="✓">${s.done?ic('check'):''}</button><span class="l" dir="auto">${esc(nm(s))}</span>${s.due?`<span class="tm">${fdate(s.due)}</span>`:''}<button class="s-btn" data-sdel="${i}" data-ic="trash-2" data-tk="delSub"></button></div>`).join('')}</div>
   <div class="s-row"><label class="s-field s-fill"><input id="pAddSub" autocomplete="off" placeholder="${tr('مهمة فرعية جديدة','New subtask')}" dir="auto"></label><button class="s-btn f" id="pAddSubB" data-ic="plus" data-tk="addSub"></button></div>`}
 /* 3.0: alert per item (default from Settings) */
-const ALT=()=>[['',tr('افتراضي','Default')],['n',tr('بلا','None')],['0',tr('عند البدء','At start')],['5','5 '+tr('دقائق','min')],['10','10 '+tr('دقائق','min')],['15','15 '+tr('دقيقة','min')],['30','30 '+tr('دقيقة','min')],['60',tr('ساعة','1 hour')],['1440',tr('يوم','1 day')]];
-const ALD=()=>[['',tr('افتراضي','Default')],['n',tr('بلا','None')],['d',tr('صباح اليوم 8:00','The morning, 8:00')],['p',tr('قبله بيوم 21:00','Day before, 21:00')]];
-const alertSel=(id,v,timed)=>`<select id="${id}">${(timed?ALT():ALD()).map(([k,t])=>`<option value="${k}" ${String(v??'')===k?'selected':''}>${t}</option>`).join('')}</select>`;
+const ALT=()=>[['n',tr('بلا','None')],['0',tr('عند البدء','At start')],['5','5 '+tr('دقائق','min')],['10','10 '+tr('دقائق','min')],['15','15 '+tr('دقيقة','min')],['30','30 '+tr('دقيقة','min')],['60',tr('ساعة','1 hour')],['1440',tr('يوم','1 day')]];
+const ALD=()=>[['n',tr('بلا','None')],['d',tr('صباح اليوم 8:00','The morning, 8:00')],['p',tr('قبله بيوم 21:00','Day before, 21:00')]];
+const alDef=timed=>{const S=DB.set;return timed?(+S.alSess>0?String(S.alSess):(String(S.alSess)==='0'?'n':'15')):(S.alDay||'d')};
+const alertSel=(id,v,timed)=>{const cur=v==null||v===''?alDef(timed):String(v);return`<select id="${id}">${(timed?ALT():ALD()).map(([k,t])=>`<option value="${k}" ${cur===k?'selected':''}>${t}</option>`).join('')}</select>`};
 /* 3.0: changing one meeting of a repeating item asks once: this one, or this and the coming ones */
 function askScope(title,onThis,onFuture,onNo){S$.sheet({title,body:`<div class="s-hint">${tr('موعد يتكرر','A repeating item')}</div>`,foot:`<button class="s-btn w" id="scNo">${tr('إلغاء','Cancel')}</button><span class="sp"></span><button class="s-btn w" id="scF">${tr('هذا وكل القادمة','This and all coming')}</button><button class="s-btn w dark" id="scT">${tr('هذا فقط','This one only')}</button>`,onOpen:d=>{
   $('#scT',d).onclick=()=>{S$.closeSheet();onThis()};$('#scF',d).onclick=()=>{S$.closeSheet();onFuture()};$('#scNo',d).onclick=()=>{S$.closeSheet();if(onNo)onNo()}}})}
@@ -863,10 +863,10 @@ const calUrl=()=>{const g=DB.set.gh;return g.gist?`https://gist.githubuserconten
 
 /* ---------- Apple Calendar window ---------- */
 function calendar(back){const u=calUrl();
-  S$.sheet({back,title:t('ics'),body:u?`<div class="dlab lab2">${tr('رابط الاشتراك','Subscription link')}${INF(tr('اشترك مرة واحدة في هذا الرابط، فتصل كل مواعيد Organize وتعديلاتها إلى تقويم آبل تلقائيًا. عند الاشتراك أطفئ «إزالة التنبيهات»، واسمح بإشعارات التقويم. يحدّث الآيباد الاشتراك كل 15 دقيقة إلى ساعة. الرابط سري: من يملكه يرى مواعيدك.','Subscribe once to this link and every Organize date and change reaches Apple Calendar on its own. When subscribing, turn off “Remove Alerts” and allow Calendar notifications. The iPad refreshes it every 15 minutes to an hour. The link is secret: anyone who has it can see your dates.'))}</div><div class="code">${esc(u)}</div>
+  S$.sheet({back,title:t('ics'),body:(u?`<div class="dlab lab2">${tr('رابط الاشتراك','Subscription link')}${INF(tr('اشترك مرة واحدة في هذا الرابط، فتصل كل مواعيد Organize وتعديلاتها إلى تقويم آبل تلقائيًا. عند الاشتراك أطفئ «إزالة التنبيهات»، واسمح بإشعارات التقويم. يحدّث الآيباد الاشتراك كل 15 دقيقة إلى ساعة. الرابط سري: من يملكه يرى مواعيدك.','Subscribe once to this link and every Organize date and change reaches Apple Calendar on its own. When subscribing, turn off “Remove Alerts” and allow Calendar notifications. The iPad refreshes it every 15 minutes to an hour. The link is secret: anyone who has it can see your dates.'))}</div><div class="code">${esc(u)}</div>
       <div class="s-row" style="flex-wrap:wrap"><a class="s-btn w dark" href="${esc(u.replace(/^https:/,'webcal:'))}" style="text-decoration:none">${ic('calendar')}<span>${tr('اشتراك','Subscribe')}</span></a><button class="s-btn w" id="cC">${ic('copy')}<span>${tr('نسخ الرابط','Copy link')}</span></button></div>`
-    :`<div class="lab2 s-hint">${tr('GitHub غير مربوط','GitHub not linked')}${INF(tr('لتصل المواعيد إلى تقويم آبل تلقائيًا، أضف مفتاح GitHub في الإعدادات. ويمكنك الآن حفظ ملف تقويم يدويًا.','To send dates to Apple Calendar automatically, add a GitHub key in Settings. Meanwhile you can save a calendar file by hand.'))}</div><div class="s-row"><button class="s-btn w dark" id="cS">${ic('sliders-horizontal')}<span>${t('set')}</span></button></div>`,
-    foot:`<button class="s-btn w" id="cF">${ic('save')}<span>${tr('حفظ ملف','Save file')}</span></button>`,onOpen:d=>{const f=d;
+    :`<div class="lab2 s-hint">${tr('GitHub غير مربوط','GitHub not linked')}${INF(tr('لتصل المواعيد إلى تقويم آبل تلقائيًا، أضف مفتاح GitHub في الإعدادات. ويمكنك الآن حفظ ملف تقويم يدويًا.','To send dates to Apple Calendar automatically, add a GitHub key in Settings. Meanwhile you can save a calendar file by hand.'))}</div><div class="s-row"><button class="s-btn w dark" id="cS">${ic('sliders-horizontal')}<span>${t('set')}</span></button></div>`)+`<div class="dlab lab2">${tr('موجز اليوم','Today brief')}${INF(tr('يصل موجز كل يوم إلى تقويم آبل في هذه الساعة.','Each day\'s brief reaches Apple Calendar at this time.'))}</div><div class="dlr">${fld(tr('الساعة','Time'),`<input type="time" id="cB" value="${esc(DB.set.brief||'07:00')}">`)}</div>`,
+    foot:`<button class="s-btn w" id="cF">${ic('save')}<span>${tr('حفظ ملف','Save file')}</span></button>`,onOpen:d=>{const f=d;$('#cB',d).addEventListener('change',e=>{DB.set.brief=e.target.value||'07:00';lastIcs='';save()});
       f.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
         if(b.id==='cC'){try{await navigator.clipboard.writeText(u);S$.toast(tr('نُسخ الرابط','Link copied'))}catch(err){S$.toast(tr('تعذّر النسخ؛ انسخه من المربع','Could not copy; copy it from the box'))}}
         if(b.id==='cP'){lastIcs='';S$.toast(tr('جارٍ التحديث…','Updating…'));await pushAll();S$.toast(DB.sync.err||tr('تم التحديث','Updated'))}
@@ -899,8 +899,6 @@ function settings(){const S=DB.set;let off=(S.off||[]).slice(),dc=defCat(),hij=S
     <div class="s-grid"><button class="s-sel c2" id="sDef"><i class="sw" style="background:${S$.color(catOf(defCat()).c)}"></i><span class="v">${esc(nm(catOf(defCat())))}</span>${ic('chevron-down')}</button><span></span></div>
     <div class="dlab lab2">${tr('التاريخ الهجري','Hijri date')}${INF(tr('حساب أم القرى. بداية الشهر في فلسطين تتبع إعلان دار الإفتاء الفلسطينية، فعدّله بيوم عند الحاجة.','Umm al-Qura. In Palestine the month starts with the Dar al-Ifta announcement; adjust by a day when needed.'))}</div>
     <div class="dlr"><div class="s-seg" id="sHij"><button data-v="1" class="${S.hij===false?'':'on'}">${tr('إظهار','Show')}</button><button data-v="0" class="${S.hij===false?'on':''}">${tr('إخفاء','Hide')}</button></div><div class="s-seg" id="sHo">${[-1,0,1].map(x=>`<button data-v="${x}" class="${(+S.hijOff||0)===x?'on':''}">${x>0?'+1':x}</button>`).join('')}</div></div>
-    <div class="dlab lab2">${tr('التنبيهات الافتراضية','Default alerts')}${INF(tr('ساعة موجز اليوم في تقويم آبل، والتنبيه بالدقائق قبل كل لقاء وكل جلسة.','The time of the daily brief in Apple Calendar, and alerts in minutes before each meeting and session.'))}</div>
-    <div class="dlr3">${fld(tr('الموجز','Brief'),`<input type="time" id="sB" value="${esc(S.brief)}">`)}${fld(tr('بالساعات','Timed'),`<select id="sSe">${ALT().slice(1).map(([k,x])=>`<option value="${k}" ${String(S.alSess)===k||(k==='n'&&!+S.alSess)?'selected':''}>${x}</option>`).join('')}</select>`)}${fld(tr('يوم كامل','All day'),`<select id="sAd">${ALD().slice(1).map(([k,x])=>`<option value="${k}" ${S.alDay===k?'selected':''}>${x}</option>`).join('')}</select>`)}</div>
     <div class="dlab lab2">${tr('مراحل التقييم (بالأيام)','Assessment stages (days)')}${INF(tr('تُحسب بها مواعيد مراحل التمارين التي تصل من Marks.','Used to date the stages of the exercises that come from Marks.'))}</div>
     <div class="dlr">${fld(tr('التحضير قبل النشر','Prepare before publish'),`<input type="number" id="sP1" value="${+S.prep}">`)}${fld(tr('النشر قبل التسليم','Publish before due'),`<input type="number" id="sP2" value="${+S.pub}">`)}${fld(tr('تسليمات/يوم','Graded per day'),`<input type="number" id="sP3" value="${+S.perDay}">`)}${fld(tr('الرصد بعد التصحيح','Post after grading'),`<input type="number" id="sP4" value="${+S.post}">`)}</div>
     <div class="acts"><button class="s-li" id="sIcs">${ic('calendar-arrow-up')}<span class="l">${t('ics')}</span></button><button class="s-li" id="sKey">${ic('lock-keyhole')}<span class="l">${tr('مفتاح GitHub','GitHub key')}</span><span class="tm">${ghOk()?tr('مربوط','Linked'):tr('غير مربوط','Not linked')}</span></button><button class="s-li" id="sBak">${ic('archive')}<span class="l">${t('bak')}</span></button><button class="s-li" id="sKeys">${ic('keyboard')}<span class="l">${t('keys')}</span></button></div>`,
@@ -911,7 +909,7 @@ function settings(){const S=DB.set;let off=(S.off||[]).slice(),dc=defCat(),hij=S
       $$('[data-off]',d).forEach(b=>b.onclick=()=>{const i=+b.dataset.off,on=!off.includes(i);off=on?[...off,i]:off.filter(x=>x!==i);b.classList.toggle('on',on);b.querySelector('.chk').innerHTML=on?ic('check'):''});
       $('#sIcs',d).onclick=()=>{S$.closeSheet();calendar(true)};$('#sKey',d).onclick=()=>{S$.closeSheet();ghKey(true)};$('#sBak',d).onclick=()=>{S$.closeSheet();backup(true)};$('#sKeys',d).onclick=()=>{S$.closeSheet();showKeys(true)};
       $('#sOk',d).onclick=()=>{const v=id=>$('#'+id,d).value;
-        S.brief=v('sB')||'07:00';S.alSess=v('sSe')==='n'?0:+v('sSe');S.alMeet=S.alSess;S.alDay=v('sAd');S.defCat=dc;S.hij=hij;S.hijOff=ho;S.prep=+v('sP1')||3;S.pub=+v('sP2')||7;S.perDay=+v('sP3')||40;S.post=+v('sP4')||2;S.off=off.sort();
+        S.defCat=dc;S.hij=hij;S.hijOff=ho;S.prep=+v('sP1')||3;S.pub=+v('sP2')||7;S.perDay=+v('sP3')||40;S.post=+v('sP4')||2;S.off=off.sort();
         S.h0=+v('sH0');S.h1=+v('sH1');H0=S.h0;H1=S.h1;lastIcs='';
         save();S$.closeSheet();render()}}})}
 /* the GitHub key: one field in its own small window (user rule 2026-12-10); account and repository stay as they are */
