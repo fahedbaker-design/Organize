@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organize"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ececeb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Organize</title>
 <script>/* first run on Studio Core: carry language and theme over from Organize 1.x */try{if(!localStorage.getItem('studio-ui')){var o=JSON.parse(localStorage.getItem('organize-ui')||'{}');if(o.lang||o.theme)localStorage.setItem('studio-ui',JSON.stringify({lang:o.lang==='en'?'en':'ar',theme:o.theme==='dark'?'dark':'light'}))}}catch(e){}</script>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.15.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.16.0">
 <style>
 /* Organize 2 — the calendar on Studio Core (floating cards over a fixed workspace).
    Workspace: the calendar card (#wcard) the full width of the screen, between the top band and the toolbar.
@@ -70,6 +70,44 @@
 .nlist h4{margin:8px 0 0;font-size:var(--fs);color:var(--ink3);font-weight:600}
 .nrow{display:flex;flex-direction:column;gap:6px}.nrow .nh{display:flex;align-items:center;gap:8px}.nrow .nh button.lnk{border:0;background:none;padding:0;color:var(--ink);font-weight:600;cursor:pointer}
 .nrow .nh small{color:var(--ink3);font-size:var(--fs)}.nrow .nh .sp{flex:1}
+/* 3.3.0 «اليوم» (user design 2026-12-10, mockup «تجربة: الصورة كاملة»): the picture fills the whole view;
+   day number (start) and clock (end) in the sky; greeting + load and the wisdom above one glass card at the bottom,
+   split in three equal parts: month (load in greys, a dot on days with a note) · the chosen day · upcoming milestones. */
+.tv{position:relative;height:100%;min-height:520px;overflow:hidden;color:#14213d;--fdx:clamp(56px,8vw,96px)}
+.tv>.scn{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 100%;transition:opacity 1.2s ease}
+.tv.dk{color:#f4f2ea}
+.tv .tvt{position:absolute;top:40px;inset-inline:48px;display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:2}
+.tv .tbig{font-size:var(--fdx);font-weight:700;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.tv .dn{display:flex;align-items:center;gap:18px}.tv .vr{width:1px;height:calc(var(--fdx)*.75);background:currentColor;opacity:.25}
+.tv .dn .w{font-size:var(--fh);font-weight:700}.tv .dn .w2{font-size:var(--f);opacity:.7;display:flex;gap:10px;margin-top:4px}
+.tv .tvb{position:absolute;inset-inline:calc(var(--g)*2);bottom:calc(var(--g)*2);display:flex;flex-direction:column;gap:40px;z-index:2}
+.tv .tvs{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 32px}
+.tv .tvs .tgr{font-size:var(--fh);font-weight:700}.tv .tvs .tld{font-size:var(--f);opacity:.7;display:flex;gap:10px;margin-top:2px}
+.tv .tvs .wq{text-align:end;max-width:420px}.tv .tvs .wq b{display:block;font-size:var(--fl);font-weight:500}.tv .tvs .wq small{font-size:var(--fs);opacity:.65}
+.tvc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px;overflow:hidden;color:var(--ink);background:color-mix(in srgb,var(--card) 76%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 6px 24px rgba(20,30,50,.12)}
+.tvc>section{padding:12px 16px;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.tvc>section+section{contain:size;border-inline-start:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.tvh{display:flex;align-items:center;gap:8px;min-height:26px}.tvh b{font-size:var(--fl);font-weight:700}.tvh .sp{flex:1}.tvh small{font-size:var(--fs);color:var(--ink3)}
+.tvw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:var(--fs);color:var(--ink3);text-align:center}
+.tvg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.tvd{position:relative;height:44px;border:0;border-radius:8px;padding:5px 7px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);cursor:pointer;min-width:0}
+.tvd b{font-size:var(--f);font-weight:600;font-variant-numeric:tabular-nums}.tvd small{font-size:var(--fs);opacity:.85;font-variant-numeric:tabular-nums}
+.tvd.v1{background:color-mix(in srgb,var(--ink) 14%,transparent)}.tvd.v2{background:color-mix(in srgb,var(--ink) 28%,transparent)}
+.tvd.v3{background:color-mix(in srgb,var(--ink) 52%,transparent);color:var(--card)}.tvd.v4{background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--card)}
+.tvd.e{background:none;cursor:default}.tvd.sel{outline:2px solid var(--ink);outline-offset:2px}.tvd.tdy b{text-decoration:underline;text-underline-offset:3px}
+.tvd .nd{position:absolute;top:5px;inset-inline-end:5px;width:7px;height:7px;border-radius:50%;background:#ee9234;box-shadow:0 0 0 1.5px var(--card)}
+.tvl{display:flex;flex-direction:column;overflow-y:auto;min-height:0;scrollbar-width:none}
+.tvl .trow{padding:3px 0;border:0}.tvl .trow.late{border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:2px}.tvl .trow.late .tm{color:var(--bad);font-weight:700}
+.tvl .trow .s-btn.w{height:28px;padding:0 10px}
+.tvu{display:flex;flex-direction:column;gap:4px}
+.tvx{height:44px;border:0;border-radius:8px;padding:0 10px;display:flex;align-items:center;gap:10px;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--c) 22%,var(--card));cursor:pointer;text-align:start;min-width:0}
+.tvx .n{width:58px;flex:none;display:flex;align-items:baseline;gap:4px}.tvx .n b{font-size:var(--fh);font-weight:700;line-height:1}.tvx .n small{font-size:var(--fs);opacity:.85}
+.tvx .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.tvx .t b{font-size:var(--f);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvx .t small{font-size:var(--fs);opacity:.8}
+.tvx .p{width:52px;flex:none;display:flex;flex-direction:column;gap:4px}.tvx .p b{font-size:var(--fs);text-align:end}
+.tvx .p i{position:relative;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);display:block}.tvx .p i::after{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:var(--pc);border-radius:2px;background:var(--c)}
+.tvx.late .n,.tvx.late .p b{color:var(--bad)}
+.tvu .lb{display:flex;gap:10px;font-size:var(--fs);color:var(--ink3);padding:0 10px}.tvu .lb span:first-child{width:58px}.tvu .lb span:nth-child(2){flex:1}
+@media (max-width:900px){.tv{height:auto;min-height:100%}.tv .tvt{position:relative;top:0;inset-inline:0;padding:24px}.tv .tvb{position:relative;inset:auto;padding:0 var(--g) var(--g)}.tvc{grid-template-columns:minmax(0,1fr)}.tvc>section+section{contain:none;border-inline-start:0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}.tv .tvs{padding:0 16px}}
 /* month = the load view */
 .mc2{position:relative;border-inline-start:1px solid var(--line);padding:6px 6px 8px;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .mc2 .mt2{display:flex;align-items:center;gap:4px;min-width:0}
@@ -271,18 +309,19 @@
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
       <div class="s-top">
-        <div class="s-tabs" id="tabs"><button data-v="today" data-t="todayT"></button><button data-v="week" data-t="week"></button><button data-v="month" data-t="month"></button><button data-v="year" data-t="year"></button><button data-v="notes" data-t="notesT"></button></div>
-        <span class="s-vsep" style="width:1px;align-self:stretch;margin:8px 4px;background:var(--line2)"></span>
+        <div class="s-tabs" id="tabs"><button data-v="today" data-t="todayT"></button><button data-v="week" data-t="week"></button><button data-v="year" data-t="year"></button><button data-v="notes" data-t="notesT"></button></div>
+        <i class="s-vsep"></i>
         <button class="s-btn" id="prev" data-tk="prev"></button>
         <button class="s-btn" id="tod" data-ic="calendar-1" data-tk="today"></button>
         <button class="s-btn" id="next" data-tk="next"></button>
         <span class="per" id="per"></span>
         <span class="sp"></span>
-        <button class="s-btn" id="bCats" data-ic="tags" data-tk="cats"></button>
         <button class="s-btn" id="bFind" data-ic="search" data-tk="findB"></button>
+        <button class="s-btn" id="bCats" data-ic="tags" data-tk="cats"></button>
+        <i class="s-vsep"></i>
         <button class="s-btn" id="bUndo" data-ic="undo-2" data-tk="undo"></button>
         <button class="s-btn" id="bRedo" data-ic="redo-2" data-tk="redo"></button>
-        <button class="s-btn" id="bSync" data-ic="refresh-cw" data-tk="inboxNow"></button>
+        <i class="s-vsep"></i>
         <button class="s-btn" id="bAdd"></button><button class="s-btn" id="bMenu" data-ic="menu" data-tk="menuB"></button>
       </div>
       <div class="obody">
@@ -296,13 +335,13 @@
   </div>
 </div>
 <input type="file" id="fImp" accept=".json,application/json">
-<script src="../Studio-core/1/icons.js?v=1.15.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.15.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.16.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.16.0"></script>
 <script src="wisdom.js"></script>
 <script>
 'use strict';
 {
-const APP_VER='3.2.2';
+const APP_VER='3.3.0';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -396,7 +435,7 @@ function save(sync=true,noTrack){if(!noTrack)track();clearTimeout(saveT);saveT=s
 async function load(){let j=idb?await kv('readonly',s=>s.get('db')):null,l=null;try{l=localStorage.getItem('organize-db')}catch(e){}
   const at=x=>{try{return JSON.parse(x).savedAt||0}catch(e){return -1}};if(!j||(l&&at(l)>at(j)))j=l||j;
   if(j)try{const o=JSON.parse(j);DB=Object.assign(DB,o);DB.set=Object.assign(DEF_SET(),o.set||{});DB.set.gh=Object.assign(DEF_SET().gh,(o.set||{}).gh||{});DB.sync=Object.assign({batch:0,etag:'',lastBrief:''},o.sync||{});delete DB.sync.lastState;delete DB.sync.lastIcs}catch(e){}
-  try{const u=JSON.parse(localStorage.getItem('organize-ui')||'{}');['zoom','hide','opened'].forEach(k=>{if(u[k]!=null)UI[k]=u[k]});if(UI.zoom==='next')UI.zoom='today';if(UI.opened!==today()){UI.zoom='today';UI.opened=today()}UI.day=today()}catch(e){}
+  try{const u=JSON.parse(localStorage.getItem('organize-ui')||'{}');['zoom','hide','opened'].forEach(k=>{if(u[k]!=null)UI[k]=u[k]});if(UI.zoom==='next'||UI.zoom==='month')UI.zoom='today';if(UI.opened!==today()){UI.zoom='today';UI.opened=today()}UI.day=today()}catch(e){}
   H0=+DB.set.h0||6;H1=+DB.set.h1||24;DB.tasks.forEach(fixTask);DB.series.forEach(fixSeries);DB.dayNotes=DB.dayNotes||{};DB.wis=DB.wis||{order:[],pos:0,days:{}};
   try{UI.navOn=!!JSON.parse(localStorage.getItem('organize-ui')||'{}').navOn}catch(e){}
   UI.anchor=today();UI.ws=satOf(today())}
@@ -493,21 +532,31 @@ function scene(d,hr){const dd=D(d),doy=Math.round((dd-new Date(dd.getFullYear(),
   rise=6.05-.6*c,set=17.9+1.2*c;   /* winter 6:40–16:40, summer 5:25–19:05 */
   const ph=hr<rise-1.2||hr>=set+.8?'night':hr<rise+.6?'dawn':hr<11?'morning':hr<14.5?'noon':hr<set-1.2?'afternoon':'sunset';
   return{up:hr>=rise&&hr<set,ph,dark:ph==='night',svg:`<img class="scn" src="scene/${ph}.webp" alt="" aria-hidden="true" decoding="async">`}}
-function todayView(){const d=UI.day||today(),T=today(),isT=d===T,now=new Date(),nh=now.getHours()+now.getMinutes()/60,h=dayLoad(d),items=dayItems(d);
-  const W=pickWisdom(d),ms=msList(T).slice(0,6);
-  const card=(title,body,extra)=>`<div class="tc2"><h3>${title}<span class="sp"></span>${extra||''}</h3>${body}</div>`;
-  const hr=now.getHours(),dd=D(d);
-  const SC=scene(d,isT?nh:10),am=nh>=3&&nh<12;
-  const headC=`<div class="tc2 thead"><div class="tban${SC.dark?' dk':''}" id="tban">${SC.svg}<div class="th1"><div class="dn"><b>${dd.getDate()}</b><span>${fdate(d,{weekday:'long'})}<br>${tr(...MON[dd.getMonth()])} ${dd.getFullYear()}</span></div>${isT?`<div class="clk"><b id="clk">${hr}:${String(now.getMinutes()).padStart(2,'0')}</b><span>${ic(SC.up?'sun':'moon')}${(isT?am:true)?tr('صباح الخير','Good morning'):tr('مساء الخير','Good evening')}</span></div>`:''}</div>
-    <div class="tinf"><div class="d2">${esc(hijri(d))} · ${h?`${Math.round(h*10)/10} ${tr('ساعة','h')} · `:''}${items.filter(x=>!x.cx).length} ${tr('مواعيد','items')}</div>
-    ${W?`<p class="wis">${esc(W[1])}<small>${esc(W[2])}</small></p>`:''}</div></div></div>`;
-  const schC=card(tr('الجدول','Schedule'),items.length?items.map(x=>{const cur=isT&&x.s<=nh&&nh<x.e,past=isT&&x.e<=nh;return `<div class="trow${cur?' cur':''}${past?' past':''}${x.cx?' cx':''}" ${x.t?`data-tid="${x.t}"`:`data-gok="${esc(x.k)}"`}><span class="tm">${hm(x.s)}–${hm(x.e)}</span><i class="s-cd" style="--c:${S$.color(x.c)}"></i><span class="l">${esc(x.txt)}</span>${x.p!=null&&!x.cx?`<span class="tm" style="min-width:0">${x.p}%</span>`:''}</div>`}).join(''):`<div class="s-hint">${tr('لا مواعيد بساعات','Nothing with hours')}</div>`);
+function todayView(){const d=UI.day||today(),T=today(),isT=d===T,now=new Date(),nh=now.getHours()+now.getMinutes()/60,items=dayItems(d),dd=D(d);
+  const W=pickWisdom(d),SC=scene(d,isT?nh:10),am=nh>=3&&nh<12,hr=now.getHours();
   const late=isT?DB.tasks.filter(t=>t.time&&t.s<T&&pct(t)<100&&!t._new&&!t.cancel).sort((a,b)=>a.s.localeCompare(b.s)||a.time[0]-b.time[0]):[];
-  const lateC=late.length?card(tr('من أمس','Left from before'),late.map(t=>`<div class="trow" data-rv="${t.id}"><span class="tm">${fdate(t.s,{day:'numeric',month:'short'})}</span><i class="s-cd" style="--c:${S$.color(col(t))}"></i><span class="l" data-tid="${t.id}">${esc(nm(t))}</span><button class="s-btn w" data-a="done">${tr('تم','Done')}</button><button class="s-btn w dark" data-a="move">${tr('ترحيل','Carry over')}</button><button class="s-btn w" data-a="drop">${tr('إلغاء','Cancel')}</button></div>`).join('')):'';
-  const msC=ms.length?card(tr('المحطات','Milestones'),`<div class="ocs2">${ms.map(x=>{const n=diff(T,x.d),p=isAcad(x.t)?null:pct(x.t);return `<button class="${p!=null&&n<=3&&p<50?'risk':''}" data-tid="${x.t.id}"><b>${n===0?tr('اليوم','Today'):n}${n?`<small>${daysWord(n)}</small>`:''}</b><span>${esc(nm(x.t))}</span></button>`}).join('')}</div>`,`<button class="s-btn" id="msAll" data-ic="list" data-tk="msAllT"></button>`):'';
-  const note=(DB.dayNotes[d]||{}).t||'';
-  const noteC=card(tr('ملاحظة اليوم','Note of the day'),`<textarea class="dnote" data-dnote="${d}" dir="auto" placeholder="${esc(tr('اكتب هنا…','Write here…'))}">${esc(note)}</textarea>`);
-  return['',`<div class="tday"><div class="col">${headC}${msC}${noteC}</div><div class="col">${lateC}${schC}</div></div>`]}
+  const h=Math.round(dayLoad(d)*10)/10,n=items.filter(x=>!x.cx).length;
+  /* sky: the day (start) and the clock (end) */
+  const top=`<div class="tvt"><div class="dn"><span class="tbig">${dd.getDate()}</span><span class="vr"></span><div><div class="w">${fdate(d,{weekday:'long'})}</div><div class="w2"><span>${tr(...MON[dd.getMonth()])} ${dd.getFullYear()}</span><span>${esc(hijri(d))}</span></div></div></div>${isT?`<span class="tbig" id="clk" dir="ltr">${hr}:${String(now.getMinutes()).padStart(2,'0')}</span>`:''}</div>`;
+  const strip=`<div class="tvs"><div><div class="tgr">${isT?(am?tr('صباح الخير','Good morning'):tr('مساء الخير','Good evening')):fdate(d,{weekday:'long',day:'numeric',month:'long'})}</div><div class="tld">${h?`<span>${h} ${tr('ساعات','h')}</span>`:''}<span>${n} ${tr('مواعيد','items')}</span>${late.length?`<span>${tr('متأخر','Late')} ${late.length}</span>`:''}</div></div>${W?`<div class="wq"><b>${esc(W[1])}</b><small>${esc(W[2])}</small></div>`:''}</div>`;
+  /* month: hours per day in greys, a dot where a day has a note */
+  const m0=new Date(dd.getFullYear(),dd.getMonth(),1),lead=(m0.getDay()+1)%7,nd=new Date(dd.getFullYear(),dd.getMonth()+1,0).getDate();let tot=0,cells='';
+  for(let i=0;i<lead;i++)cells+='<span class="tvd e"></span>';
+  for(let k=1;k<=nd;k++){const x=iso(new Date(dd.getFullYear(),dd.getMonth(),k)),hh=dayLoad(x);tot+=hh;const v=!hh?'':hh<3?' v1':hh<5?' v2':hh<7?' v3':' v4',note=((DB.dayNotes||{})[x]||{}).t;
+    cells+=`<button class="tvd${v}${x===d?' sel':''}${x===T?' tdy':''}" data-goday="${x}"><b>${k}</b>${hh?`<small>${Math.round(hh*10)/10}</small>`:''}${note&&note.trim()?'<i class="nd"></i>':''}</button>`}
+  const rows=Math.ceil((lead+nd)/7);
+  const wk=DAYS.map(x=>`<span>${tr(...x).replace(/^ال/,'')}</span>`).join('');
+  const monC=`<section><div class="tvh"><b>${tr(...MON[dd.getMonth()])} ${dd.getFullYear()}</b><span class="sp"></span><small>${Math.round(tot)} ${tr('ساعة','h')}</small></div><div class="tvw">${wk}</div><div class="tvg">${cells}</div></section>`;
+  /* the chosen day: what is left from before, then its schedule; the note opens in «ملاحظات» */
+  const lateR=late.map(t=>`<div class="trow late" data-rv="${t.id}"><span class="tm">${tr('متأخر','Late')} · ${fdate(t.s,{day:'numeric',month:'short'})}</span><i class="s-cd" style="--c:${S$.color(col(t))}"></i><span class="l" data-tid="${t.id}">${esc(nm(t))}</span><button class="s-btn w" data-a="done">${tr('تم','Done')}</button><button class="s-btn w dark" data-a="move">${tr('ترحيل','Carry over')}</button></div>`).join('');
+  const schR=items.map(x=>{const cur=isT&&x.s<=nh&&nh<x.e,past=isT&&x.e<=nh;return `<div class="trow${cur?' cur':''}${past?' past':''}${x.cx?' cx':''}" ${x.t?`data-tid="${x.t}"`:`data-gok="${esc(x.k)}"`}><span class="tm">${hm(x.s)}–${hm(x.e)}</span><i class="s-cd" style="--c:${S$.color(x.c)}"></i><span class="l">${esc(x.txt)}</span></div>`}).join('');
+  const dayC=`<section><div class="tvh"><b>${fdate(d,{weekday:'long',day:'numeric',month:'long'})}</b><span class="sp"></span><button class="s-btn w" data-tnote="${d}">${ic('pencil')}<span>${tr('ملاحظة','Note')}</span></button></div><div class="tvl">${lateR}${schR||(lateR?'':`<div class="s-hint">${tr('لا مواعيد بساعات','Nothing with hours')}</div>`)}</div></section>`;
+  /* upcoming milestones: one strip per month row, in the category colour; red when behind the plan */
+  const ms=msList(T).slice(0,rows);
+  const upR=ms.map(x=>{const k=diff(T,x.d),ac=isAcad(x.t),p=ac?null:pct(x.t),sp=Math.max(1,diff(x.t.s,x.d)),exp=ac?0:clamp(Math.round(diff(x.t.s,T)/sp*100),0,100),bad=p!=null&&p<exp;
+    return `<button class="tvx${bad?' late':''}" style="--c:${S$.color(col(x.t))};--pc:${p||0}%" data-tid="${x.t.id}"><span class="n"><b>${k===0?tr('اليوم','Today'):k}</b>${k?`<small>${daysWord(k)}</small>`:''}</span><span class="t"><b>${esc(nm(x.t))}</b><small>${fdate(x.d,{weekday:'short',day:'numeric',month:'short'})}</small></span>${p!=null?`<span class="p"><b>${p}%</b><i></i></span>`:''}</button>`}).join('');
+  const upC=`<section><div class="tvh"><b>${tr('القادم','Upcoming')}</b><span class="sp"></span><button class="s-btn" id="msAll" data-tk="msAllT">${ic('list')}</button></div><div class="tvu"><div class="lb"><span>${tr('باقي','Left')}</span><span>${tr('الموعد','Date')}</span><span>${tr('الإنجاز','Done')}</span></div>${upR||`<div class="s-hint">${tr('لا محطات قادمة','No milestones ahead')}</div>`}</div></section>`;
+  return['',`<div class="tv${SC.dark?' dk':''}" id="tban">${SC.svg}${top}<div class="tvb">${strip}<div class="tvc">${monC}${dayC}${upC}</div></div></div>`]}
 /* 3.0: «ملاحظات» — every day note, newest first, grouped by month, edited in place */
 let noteNew='';   /* 3.1.0: the note just added with «+» shows while it is still empty */
 function notesView(){const L=Object.entries(DB.dayNotes||{}).filter(([d,x])=>x&&x.t&&(x.t.trim()||d===noteNew)).sort((a,b)=>b[0].localeCompare(a[0]));
@@ -922,7 +971,7 @@ function findOpen(){S$.sheet({title:t('findB'),body:`<label class="s-field"><inp
 function settings(){const S=DB.set;let off=(S.off||[]).slice(),dc=defCat(),hij=S.hij!==false,ho=+S.hijOff||0;
   const hrs=(id,v,a,b)=>`<select id="${id}">${[...Array(b-a+1)].map((_,i)=>a+i).map(h=>`<option value="${h}" ${h===v?'selected':''}>${hm(h)}</option>`).join('')}</select>`;
   const dark=S$.theme()==='dark',en=S$.lang()==='en';
-  S$.settings({title:t('set'),body:`<div class="dlab">${tr('اللغة والمظهر','Language and appearance')}</div>
+  S$.settings({title:t('set'),key:false,body:`<div class="dlab">${tr('اللغة والمظهر','Language and appearance')}</div>
     <div class="dlr"><div class="s-seg" id="sLang"><button data-v="ar" class="${en?'':'on'}">العربية</button><button data-v="en" class="${en?'on':''}">English</button></div><div class="s-seg" id="sTheme"><button data-v="light" class="${dark?'':'on'}">${tr('فاتح','Light')}</button><button data-v="dark" class="${dark?'on':''}">${tr('داكن','Dark')}</button></div></div>
     <div class="dlab lab2">${tr('أيام العطلة الأسبوعية','Weekly days off')}${INF(tr('تظهر بلون خفيف في خلفية الأسبوع والشهر.','Shown with a light background in the week and the month.'))}</div><div class="offs" id="sOff">${[0,1,2,3,4,5,6].map(i=>`<button class="tog${off.includes(i)?' on':''}" data-off="${i}">${S$.chk(off.includes(i))}${tr(...DAYS[i])}</button>`).join('')}</div>
     <div class="dlab">${tr('ساعات اليوم','Hours of the day')}</div>
@@ -952,7 +1001,7 @@ function ghKey(back){const S=DB.set,g=S.gh;
       $('#gOk',d).onclick=()=>{g.token=$('#gT',d).value.trim();if(!g.owner)g.owner='fahedbaker-design';if(!g.repo)g.repo='organize-inbox';S.auto=auto;lastIcs='';save();S$.closeSheet();render();if(ghOk()){checkInbox(true);pushAll()}}}})}
 
 /* ---------- keyboard shortcuts (physical keys, so they work with an Arabic layout too) ---------- */
-const KEYS=()=>[['H · W · M · Y · O',tr('اليوم · أسبوع · شهر · سنة · ملاحظات','Today · week · month · year · notes')],['← →',tr('السابق والتالي','Previous and next')],['T',tr('العودة إلى اليوم','Back to today')],['N',tr('مهمة جديدة','New item')],['F',tr('بحث','Search')],['I',t('imp')],['U',t('inboxNow')],[',',t('set')],['D',tr('المظهر','Appearance')],['L',tr('اللغة','Language')],['⌘Z · ⇧⌘Z',tr('تراجع · إعادة','Undo · redo')],['?',t('keys')],['Esc',tr('إلغاء التحديد وإغلاق النوافذ','Clear the selection and close windows')]];
+const KEYS=()=>[['H · W · Y · O',tr('اليوم · أسبوع · سنة · ملاحظات','Today · week · year · notes')],['← →',tr('السابق والتالي','Previous and next')],['T',tr('العودة إلى اليوم','Back to today')],['N',tr('مهمة جديدة','New item')],['F',tr('بحث','Search')],['I',t('imp')],['U',t('inboxNow')],[',',t('set')],['D',tr('المظهر','Appearance')],['L',tr('اللغة','Language')],['⌘Z · ⇧⌘Z',tr('تراجع · إعادة','Undo · redo')],['?',t('keys')],['Esc',tr('إلغاء التحديد وإغلاق النوافذ','Clear the selection and close windows')]];
 function showKeys(back){S$.sheet({back,title:t('keys'),body:`<div class="dlab lab2">${tr('بلوحة مفاتيح الآيباد','With the iPad keyboard')}${INF(tr('تعمل مع لوحة المفاتيح العربية أيضًا، ولا تعمل أثناء الكتابة في حقل.','They work with an Arabic keyboard layout too, and not while typing in a field.'))}</div><div class="keys">${KEYS().map(([k,n])=>`<span class="k">${esc(k)}</span><span>${esc(n)}</span>`).join('')}</div>`})}
 const goToday=()=>{if(UI.zoom==='week'){const T=today();UI.ws=UI.ws===T?satOf(T):T}UI.anchor=today();UI.day=today();render(false);renderInfo()};
 const step=k=>{if(UI.zoom==='notes')return;if(UI.zoom==='today'){UI.day=add(UI.day||today(),k);render(false);renderInfo();return}if(UI.zoom==='week'){UI.ws=add(UI.ws,7*k);UI.anchor=UI.ws}else{const d=D(UI.anchor);UI.anchor=iso(new Date(d.getFullYear(),d.getMonth()+(UI.zoom==='month'?k:12*k),1))}render(false);renderInfo()};
@@ -973,9 +1022,10 @@ document.addEventListener('pointerup',e=>{if(dayLP){clearTimeout(dayLP.t);if(day
 document.addEventListener('click',e=>{const g=x=>e.target.closest(x);let n;
   if(g('.s-veil')||g('.s-pop'))return;
   if(n=g('#view [data-wk]')){UI.ws=satOf(n.dataset.wk);UI.anchor=n.dataset.wk;UI.zoom='week';uiSave();render(false);renderInfo();return}
-  if(n=g('#view [data-mo]')){UI.anchor=n.dataset.mo;UI.zoom='month';uiSave();render(false);renderInfo();return}
+  if(n=g('#view [data-mo]')){const m=n.dataset.mo;UI.anchor=m;UI.day=m.slice(0,7)===today().slice(0,7)?today():m;setZoom('today');return}
   if((n=g('#view [data-tid]'))&&!g('.blk')){select({t:n.dataset.tid});return}
   if(n=g('#view [data-day]')){const d=n.dataset.day,now=Date.now();if(dayTap&&dayTap.d===d&&now-dayTap.t<450){dayTap=null;UI.ws=d;UI.anchor=d;UI.zoom='week';uiSave();render(false);renderInfo();return}dayTap={d,t:now};select({d});return}
+  if(n=g('#view [data-tnote]')){newNote(n.dataset.tnote);return}
   if(n=g('#view [data-goday]')){UI.day=n.dataset.goday;setZoom('today');return}
   if(n=g('#view [data-gok]')){select({k:n.dataset.gok});return}
   if(n=g('#view [data-tdone]')){const[tid,sid]=n.dataset.tdone.split('|'),t=DB.tasks.find(x=>x.id===tid),sb=t&&(t.subs||[]).find(x=>x.id===sid);if(sb){sb.done=!sb.done;save();render()}return}
@@ -1005,7 +1055,7 @@ document.addEventListener('keydown',e=>{
   if(c==='Slash'&&e.shiftKey||e.key==='?'||e.key==='؟'){showKeys();return}
   const act={KeyT:goToday,KeyN:()=>newTask(),KeyB:showBrief,KeyF:findOpen,KeyI:()=>$('#fImp').click(),KeyU:()=>checkInbox(true),Comma:settings,KeyD:()=>S$.setTheme(S$.theme()==='dark'?'light':'dark'),KeyL:()=>S$.setLang(S$.lang()==='en'?'ar':'en')}[c];
   if(act){e.preventDefault();act();return}
-  const z={KeyH:'today',KeyW:'week',KeyM:'month',KeyY:'year',KeyO:'notes'}[c];if(z)setZoom(z)});
+  const z={KeyH:'today',KeyW:'week',KeyY:'year',KeyO:'notes'}[c];if(z)setZoom(z)});
 /* links for the iOS Shortcuts app: …/Organize/#new, #brief, #week, #month, #year */
 function hashAct(){const h=location.hash.slice(1);if(!h)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   if(h==='new')newTask();else if(h==='brief')showBrief();else if(['week','month','year'].includes(h)){UI.anchor=today();setZoom(h)}}
@@ -1018,9 +1068,9 @@ document.addEventListener('visibilitychange',onVisible);addEventListener('pagesh
 
 S$.init({app:'Organize',ver:APP_VER,strings:STR,lang:'ar',stage:'#stage',onLang:()=>render(),onTheme:()=>render(false)});
 /* 3.1.0 (user 2026-12-10, as in Marks 2.4): one «+» for everything the app adds, and ≡ at the end of the top bar for the rest */
-const newNote=()=>{const d=today();DB.dayNotes[d]=DB.dayNotes[d]||{t:' '};noteNew=d;if(UI.zoom!=='notes')setZoom('notes');else render();setTimeout(()=>{const x=$(`[data-dnote="${d}"]`);if(x){x.focus();if(x.value===' ')x.value=''}},60)};
+const newNote=(d0)=>{const d=typeof d0==='string'?d0:today();DB.dayNotes[d]=DB.dayNotes[d]||{t:' '};noteNew=d;if(UI.zoom!=='notes')setZoom('notes');else render();setTimeout(()=>{const x=$(`[data-dnote="${d}"]`);if(x){x.focus();if(x.value===' ')x.value=''}},60)};
 S$.addMenu($('#bAdd'),()=>[{ic:'calendar-check',t:tr('مهمة','Task'),kbd:'N',act:()=>newTask()},{ic:'book-open-text',t:tr('ملاحظة','Note'),act:newNote},{ic:'tags',t:tr('تصنيف','Category'),act:()=>{catWin();setTimeout(()=>{const b=$('#catNew');if(b)b.click()},0)}}]);
-$('#bMenu').onclick=e=>{e.stopPropagation();S$.pop(e.currentTarget,[{ic:'settings',t:t('set'),kbd:',',act:settings},'-',{ic:'keyboard',t:tr('الاختصارات','Shortcuts'),kbd:'?',act:()=>showKeys()}])};
+$('#bMenu').onclick=e=>{e.stopPropagation();S$.pop(e.currentTarget,[{ic:'settings',t:t('set'),kbd:',',act:settings},{ic:'refresh-cw',t:t('inboxNow'),kbd:'U',act:()=>{checkInbox(true);if(ghOk())pushAll()}},'-',{ic:'keyboard',t:tr('الاختصارات','Shortcuts'),kbd:'?',act:()=>showKeys()}])};
 S$.registerSW('./sw.js');
 /* the start card starts folded (the calendar gets the room); it remembers what you choose */
 (async()=>{idb=await idbOpen();await load();moveOldNotes();lastSaved=dataOf();undoBtns();
