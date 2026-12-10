@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organize"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ececeb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Organize</title>
 <script>/* first run on Studio Core: carry language and theme over from Organize 1.x */try{if(!localStorage.getItem('studio-ui')){var o=JSON.parse(localStorage.getItem('organize-ui')||'{}');if(o.lang||o.theme)localStorage.setItem('studio-ui',JSON.stringify({lang:o.lang==='en'?'en':'ar',theme:o.theme==='dark'?'dark':'light'}))}}catch(e){}</script>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.10.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.11.2">
 <style>
 /* Organize 2 — the calendar on Studio Core (floating cards over a fixed workspace).
    Workspace: the calendar card (#wcard) the full width of the screen, between the top band and the toolbar.
@@ -19,12 +19,24 @@
 /* Organize 2.2 (user rules 2026-12-08): no bottom Toolbar; the calendar card reaches down to one free line above the edge,
    where the file info (start) and the version (end) sit as plain text on the background, as in Check 2.2.
    The Navigator and Properties float over the calendar and never change it (no padding, no narrower days). */
-:root{--cbot:calc(var(--sab) * .5 + 26px)}
-.s-bs,.s-be{bottom:calc(var(--sab) * .5 + 6px)}
-.s-bs .s-info,.s-be .s-info{background:none;padding:0 4px;flex-direction:row}
-#wcard{top:calc(var(--sat) + var(--m) + 48px + var(--m));bottom:var(--cbot);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:top .3s cubic-bezier(.2,.8,.2,1),bottom .3s cubic-bezier(.2,.8,.2,1)}
+/* 2.4 (user notes 2026-12-09, as in Marks 2.3): one card from the top margin to the bottom margin (= the side margin);
+   the Navigator and Properties are spaces inside it that open on demand and push the calendar aside. */
+#wcard{top:calc(var(--sat) + var(--m));bottom:var(--mb);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:top .3s cubic-bezier(.2,.8,.2,1),bottom .3s cubic-bezier(.2,.8,.2,1)}
 .s-min #wcard{top:calc(var(--sat) + var(--m))}
 #wcard>.s-top{gap:4px}
+.obody{flex:1;min-height:0;display:flex}
+.obody>#view{flex:1;min-width:0}
+.pane{width:var(--cw);flex:none;display:flex;flex-direction:column;min-height:0;background:var(--card)}
+.pane[hidden]{display:none}
+#navPane{border-inline-end:1px solid var(--line)}
+#propPane{border-inline-start:1px solid var(--line)}
+.pane>.s-top{border-bottom:1px solid var(--line)}
+.pane>.pb{flex:1;min-height:0;overflow:auto}
+#bNav.on{background:var(--hov,color-mix(in srgb,var(--ink) 8%,transparent))}
+.offs{display:flex;flex-wrap:wrap;gap:6px}
+/* a bar that starts before the visible week keeps its name in view */
+.lane .bar .lab{padding-inline-start:calc(var(--lo,0) * var(--dw,100px) + 8px)}
+.bar.acadb{background:var(--meet)!important}
 .per{font-weight:600;font-size:var(--fh);white-space:nowrap;padding-inline:6px;font-variant-numeric:tabular-nums}
 #view{display:flex;flex-direction:column;overflow:hidden}
 /* the calendar keeps clear of the open side cards (it never slides under them) */
@@ -86,12 +98,10 @@
 .gt .gap{border-top:1px solid var(--line)}
 .gt .f0{border-top:0}
 
-/* academic dates: a band under the day names, light hatching on the days of a period */
-.arow .ac{height:22px;border-inline-start:1px solid var(--line);font-size:var(--fs);font-weight:600;color:var(--ink2);white-space:nowrap;padding:0 6px;display:flex;align-items:center;gap:6px;position:relative;min-width:0}
-.arow .ac.on{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.arow .ac span{cursor:pointer;position:relative;z-index:1}
-.ac span.one::before,.mac.one::before{content:'◆ '}
-.hcol.acad,.mc.acad,.owk.acad{background-image:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--ink) 5%,transparent) 7px 8px)}
+/* 2.4: academic dates are bars in the multi-day lane (no hatching: hatching is only for cancelled meetings);
+   the weekly days off chosen in Settings get a light plain background */
+.mac.one::before{content:'◆ '}
+.hcol.off,.mc.off,.dh.off{background-color:color-mix(in srgb,var(--ink) 5%,transparent)}
 /* month: a real month grid — day number, academic label, up to 3 items, multi-day bars (2 rows), and the day's load line */
 .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .mh>div{padding:10px 8px;font-size:var(--fs);font-weight:600;color:var(--ink3);border-inline-start:1px solid var(--line)}
@@ -193,6 +203,7 @@
   <div class="s-stage" id="stage">
     <div class="s-wcard" id="wcard">
       <div class="s-top">
+        <button class="s-btn" id="bNav" data-tk="tNav"></button>
         <div class="s-tabs" id="tabs"><button data-v="week" data-t="week"></button><button data-v="month" data-t="month"></button><button data-v="year" data-t="year"></button><button data-v="next" data-t="outlook"></button></div>
         <span class="s-vsep" style="width:1px;align-self:stretch;margin:8px 4px;background:var(--line2)"></span>
         <button class="s-btn" id="prev" data-tk="prev"></button>
@@ -200,46 +211,33 @@
         <button class="s-btn" id="next" data-tk="next"></button>
         <span class="per" id="per"></span>
         <span class="sp"></span>
+        <button class="s-btn" id="bUndo" data-ic="undo-2" data-tk="undo"></button>
+        <button class="s-btn" id="bRedo" data-ic="redo-2" data-tk="redo"></button>
         <button class="s-btn" id="newt" data-ic="plus" data-tk="newTask"></button>
         <button class="s-btn" id="brf" data-ic="sunrise" data-tk="brief"></button>
         <button class="s-btn" data-s="hideui"></button>
       </div>
-      <div class="s-wbody" id="view"></div>
-    </div>
-  </div>
-
-  <!-- start: categories, recurring meetings, sync -->
-  <div class="s-float s-ts">
-    <div class="s-card min" id="cNav" data-fold="portrait">
-      <div class="s-top"><button class="s-btn" id="bMenu" data-ic="menu" data-tk="menu"></button><span class="s-title">Organize</span><button class="s-btn" data-s="collapse" data-ic="chevron-up" data-tk="collapse"></button></div>
-      <div class="wrapc" id="navBody"></div>
-    </div>
-  </div>
-
-  <!-- end: actions + properties of the selection (or today's brief) -->
-  <div class="s-float s-te">
-    <div class="s-card" id="cProps" data-fold="portrait">
-      <div class="s-top">
-        <button class="s-btn" id="bUndo" data-ic="undo-2" data-tk="undo"></button>
-        <button class="s-btn" id="bRedo" data-ic="redo-2" data-tk="redo"></button>
-        <span class="sp"></span>
-        <button class="s-btn" data-s="collapse" data-ic="chevron-up" data-tk="collapse"></button>
+      <div class="obody">
+        <aside class="pane" id="navPane" hidden>
+          <div class="s-top"><button class="s-btn" id="bMenu" data-ic="menu" data-tk="menu"></button><span class="s-title">Organize</span><span class="sp"></span><button class="s-btn" id="bNavX" data-ic="x" data-tk="close"></button></div>
+          <div class="pb wrapc" id="navBody"></div>
+        </aside>
+        <div class="s-wbody" id="view"></div>
+        <aside class="pane" id="propPane" hidden>
+          <div class="s-top"><button class="s-btn" id="bPropX" data-ic="x" data-tk="close"></button><span class="s-title" id="propT"></span></div>
+          <div class="pb wrapc" id="propBody"></div>
+        </aside>
       </div>
-      <div class="wrapc" id="propBody"></div>
     </div>
   </div>
-
-  <!-- bottom start: progress of the period; bottom end: app and version (plain text under the cards) -->
-  <div class="s-float s-bs s-keep"><div class="s-info" id="s-info"></div></div>
-  <div class="s-float s-be s-keep"><div class="s-info" id="s-ver"></div></div>
 </div>
 <input type="file" id="fImp" accept=".json,application/json">
-<script src="../Studio-core/1/icons.js?v=1.10.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.10.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.11.2"></script>
+<script src="../Studio-core/1/studio.js?v=1.11.2"></script>
 <script>
 'use strict';
 {
-const APP_VER='2.3.1';
+const APP_VER='2.4.0';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -262,9 +260,11 @@ const STR={
   week:['أسبوع','Week'],month:['شهر','Month'],year:['سنة','Year'],outlook:['القادم','Ahead'],
   prev:['السابق','Previous'],prevD:['الأسبوع أو الشهر أو السنة التي قبل هذه · ←','The week, month or year before · ←'],
   next:['التالي','Next'],nextD:['الأسبوع أو الشهر أو السنة التي بعد هذه · →','The week, month or year after · →'],
+  tNav:['لوحة التنقل','Navigator'],tNavD:['التصنيفات واللقاءات المتكررة والمزامنة وقائمة التطبيق','Categories, recurring meetings, sync and the app menu'],
+  propT:['الخصائص','Properties'],
   today:['اليوم','Today'],todayD:['يضع اليوم أول عمود؛ وضغطة ثانية تعيد الأسبوع كاملًا من السبت · T','Puts today in the first column; press again for the full week from Saturday · T'],
   newTask:['مهمة جديدة','New task'],newTaskD:['مهمة أو جلسة؛ أو اسحب على الساعات الفارغة لتحديد وقتها · N','A task or session; or drag over empty hours to set its time · N'],
-  brief:['موجز اليوم','Today brief'],briefD:['يلغي التحديد ويعرض موجز اليوم في بطاقة الخصائص · B','Clears the selection and shows today in the properties card · B'],
+  brief:['موجز اليوم','Today brief'],briefD:['موجز اليوم المحدد (أو اليوم) في الخصائص · B','The brief of the selected day (or today) in Properties · B'],
   imp:['استيراد ملف','Import file'],impD:['ملف بيانات أو تعديلات يجهّزها Claude، مع إمكانية التراجع · I','A data file or a batch of changes from Claude, with undo · I'],
   ics:['تقويم آبل','Apple Calendar'],icsD:['رابط الاشتراك الذي يوصل المواعيد والتنبيهات إلى تقويم آبل','The subscription link that brings dates and alerts to Apple Calendar'],
   bak:['نسخة احتياطية','Backup'],bakD:['حفظ نسخة كاملة من بياناتك في ملف، أو استعادتها','Save a full copy of your data to a file, or restore one'],
@@ -302,7 +302,7 @@ const syncEn=(o,newAr)=>{const old=o.ar||'';if(!o.en||o.en===old||o.en===enOf(ol
 
 /* ---------- state ---------- */
 const DEF_CATS=()=>[['teach','تدريس','Teaching',0],['work','عمل خاص','Private work',1],['research','بحث','Research',2],['phd','دكتوراه','PhD',3],['pm','إدارة المشاريع','PM course',4],['content','محتوى','Content',5]].map(([id,ar,en,c])=>({id,ar,en,c}));
-const DEF_SET=()=>({brief:'07:00',alMeet:30,alSess:15,prep:3,pub:7,perDay:40,post:2,auto:true,gh:{token:'',owner:'',repo:'organize-inbox',gist:'',gistUser:''}});
+const DEF_SET=()=>({off:[],brief:'07:00',alMeet:30,alSess:15,prep:3,pub:7,perDay:40,post:2,auto:true,gh:{token:'',owner:'',repo:'organize-inbox',gist:'',gistUser:''}});
 let DB={format:1,cats:DEF_CATS(),series:[],exc:{},osub:{},tasks:[],notes:[],set:DEF_SET(),sync:{batch:0,etag:'',lastBrief:'',err:''}};
 const UI={zoom:'week',anchor:today(),ws:satOf(today()),hide:{},hideM:false};
 let SEL=null;            /* {t:taskId} | {k:meetingKey} | null (= today's brief) */
@@ -358,6 +358,7 @@ async function saveFile(name,blob){let file=null;try{file=new File([blob],name,{
 
 /* ---------- academic dates (kind 'acad'), milestones (ms) and the load of a day ---------- */
 const isAcad=t=>t&&t.kind==='acad';
+const isOff=d=>(DB.set.off||[]).includes(wd(d));
 const acadOn=d=>VT().filter(t=>isAcad(t)&&t.s<=d&&t.e>=d);
 function dayLoad(d){let h=0;for(const o of occ(d,d))if(!o.cancel)h+=o.e-o.s;for(const t of VT())if(t.time&&t.s===d&&!isAcad(t))h+=t.time[1]-t.time[0];return h}
 function dueOn(d){const out=[];for(const t of VT()){if(isAcad(t)||t.main||t.time)continue;if(t.e===d&&pct(t)<100)out.push({t,txt:nm(t),ms:!!t.ms});for(const s of t.subs||[])if(s.due===d&&!s.done)out.push({t,txt:nm(s)+' — '+nm(t)})}return out}
@@ -369,21 +370,20 @@ const left=d=>{const n=diff(today(),d);return n<0?tr('فات','past'):n===0?tr('
 /* ---------- bars ---------- */
 const isSel=(kind,id)=>SEL&&SEL[kind]===id;
 const GRIPS='<i class="grip gt"></i><i class="grip gb"></i>';
-const bar=(t,small)=>{const p=pct(t),c=col(t);return `<button class="bar${isSel('t',t.id)?' sel':''}" data-tid="${t.id}" style="background:${S$.tint(c,24)}"><span class="fill" style="width:${p}%;background:${S$.tint(c,60)}"></span>${small?'':`<span class="lab"><span>${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t)||tr('بلا عنوان','Untitled'))}</span>${isAcad(t)?'':`<span class="pc">${p}%</span>`}</span>`}</button>`};
+const bar=(t,small)=>{const p=pct(t),c=col(t);return `<button class="bar${isSel('t',t.id)?' sel':''}${isAcad(t)?' acadb':''}" data-tid="${t.id}" style="background:${S$.tint(c,24)}"><span class="fill" style="width:${p}%;background:${S$.tint(c,60)}"></span>${small?'':`<span class="lab"><span>${t.confirm?'<span class="q">?</span> ':''}${esc(nm(t)||tr('بلا عنوان','Untitled'))}</span>${isAcad(t)?'':`<span class="pc">${p}%</span>`}</span>`}</button>`};
 
 /* ---------- views ---------- */
 function week(){const s0=UI.ws,a0=add(s0,-NB),days=[...Array(7+2*NB)].map((_,i)=>add(a0,i)),z0=days[days.length-1],T=today();
-  const multi=VT().filter(t=>!t.time&&!t.main&&!isAcad(t)&&t.s<=z0&&t.e>=a0),oc=occ(a0,z0),ac=VT().filter(t=>isAcad(t)&&t.s<=z0&&t.e>=a0),acP=d=>ac.some(t=>t.s!==t.e&&t.s<=d&&t.e>=d);
-  const head=`<div class="wrow"><div class="tc"></div><div class="vp"><div class="trk">${days.map(d=>`<div class="dh ${d===T?'today':''}"><span class="wd">${tr(...DAYS[wd(d)])}</span><b>${D(d).getDate()}</b></div>`).join('')}</div></div></div>`+
-    (ac.length?`<div class="wrow arow"><div class="tc"></div><div class="vp"><div class="trk">${days.map(d=>{const l=ac.filter(t=>t.s<=d&&t.e>=d);return `<div class="ac${l.some(t=>t.s!==t.e)?' on':''}">${l.filter(t=>t.s===d||t.s===t.e||wd(d)===0||d===UI.ws).map(t=>`<span data-tid="${t.id}" class="${t.s===t.e?'one':''}">${esc(nm(t))}</span>`).join('')}</div>`}).join('')}</div></div></div>`:'')+
-    (multi.length?`<div class="wrow lrow"><div class="tc lanelab">${tr('ممتدة','Multi-day')}</div><div class="vp"><div class="trk lane">${multi.sort((x,y)=>x.s.localeCompare(y.s)).map(t=>{const a=Math.max(0,diff(a0,t.s)),b=Math.min(days.length-1,diff(a0,t.e));return `<div style="grid-column:${a+1}/${b+2}">${bar(t)}</div>`}).join('')}</div></div></div>`:'');
+  const multi=VT().filter(t=>!t.time&&!t.main&&t.s<=z0&&t.e>=a0),oc=occ(a0,z0);
+  const head=`<div class="wrow"><div class="tc"></div><div class="vp"><div class="trk">${days.map(d=>`<div class="dh${d===T?' today':''}${isOff(d)?' off':''}"><span class="wd">${tr(...DAYS[wd(d)])}</span><b>${D(d).getDate()}</b></div>`).join('')}</div></div></div>`+
+    (multi.length?`<div class="wrow lrow"><div class="tc lanelab">${tr('ممتدة','Multi-day')}</div><div class="vp"><div class="trk lane">${multi.sort((x,y)=>x.s.localeCompare(y.s)).map(t=>{const a=Math.max(0,diff(a0,t.s)),b=Math.min(days.length-1,diff(a0,t.e));return `<div style="grid-column:${a+1}/${b+2};--lo:${Math.max(0,NB-a)}">${bar(t)}</div>`}).join('')}</div></div></div>`:'');
   const now=new Date(),nh=now.getHours()+now.getMinutes()/60,H=(H1-H0)*PX-1;
   let body=`<div class="wrow"><div class="tc tcol" style="height:${H}px">${[...Array(H1-H0)].map((_,i)=>i?`<div class="tl" style="top:${i*PX}px">${H0+i}:00</div>`:'').join('')}</div><div class="vp"><div class="trk">`;
   body+=days.map(d=>{const it=[...oc.filter(o=>o.date===d).map(o=>({s:o.s,e:o.e,o})),...VT().filter(t=>t.time&&t.s===d).map(t=>({s:t.time[0],e:t.time[1],t}))].sort((a,b)=>a.s-b.s||b.e-a.e);
     let cl=[],end=-1,ln=[];const fin=()=>{const n=ln.length;cl.forEach(x=>x.n=n);cl=[];ln=[]};
     for(const x of it){if(x.s>=end)fin();let l=ln.findIndex(v=>v<=x.s);if(l<0){l=ln.length;ln.push(0)}ln[l]=x.e;x.l=l;cl.push(x);end=Math.max(end,x.e)}fin();
     const pos=x=>`top:${(x.s-H0)*PX}px;height:${Math.max(18,(x.e-x.s)*PX-2)}px;inset-inline-start:calc(${x.l/x.n*100}% + 3px);width:calc(${100/x.n}% - 6px)`;
-    return `<div class="hcol ${d===T?'today':''}${acP(d)?' acad':''}" data-date="${d}" style="height:${H}px">${d===T&&nh>=H0&&nh<H1?`<div class="now" style="top:${(nh-H0)*PX}px"></div>`:''}`+it.map(x=>{if(x.o){const o=x.o,sb=DB.osub[o.k]||[];return `<div class="blk${isSel('k',o.k)&&!o.cancel?' sel':''}" data-k="${esc(o.k)}" style="${pos(x)}"><div class="meet ${o.cancel?'cancel':''} ${o.moved?'moved':''}"><b>${esc(nm(o.ser))}</b>${hm(o.s)}–${hm(o.e)}${o.cancel?` · ${tr('ملغى','cancelled')}`:''}${sb.length?` · ${sb.filter(y=>y.done).length}/${sb.length}`:''}</div>${o.cancel||!isSel('k',o.k)?'':GRIPS}</div>`}
+    return `<div class="hcol${d===T?' today':''}${isOff(d)?' off':''}" data-date="${d}" style="height:${H}px">${d===T&&nh>=H0&&nh<H1?`<div class="now" style="top:${(nh-H0)*PX}px"></div>`:''}`+it.map(x=>{if(x.o){const o=x.o,sb=DB.osub[o.k]||[];return `<div class="blk${isSel('k',o.k)&&!o.cancel?' sel':''}" data-k="${esc(o.k)}" style="${pos(x)}"><div class="meet ${o.cancel?'cancel':''} ${o.moved?'moved':''}"><b>${esc(nm(o.ser))}</b>${hm(o.s)}–${hm(o.e)}${o.cancel?` · ${tr('ملغى','cancelled')}`:''}${sb.length?` · ${sb.filter(y=>y.done).length}/${sb.length}`:''}</div>${o.cancel||!isSel('k',o.k)?'':GRIPS}</div>`}
       return `<div class="blk${isSel('t',x.t.id)?' sel':''}" data-tk2="${x.t.id}" style="${pos(x)}">${bar(x.t)}${isSel('t',x.t.id)?GRIPS:''}</div>`}).join('')+`</div>`}).join('');
   return [head,body+`</div></div></div>`]}
 function gantt(cols,headCells,rows,span){let h=`<div class="gt" style="${cols}"><div class="h" style="border:0"></div>${headCells}</div>`,hb=`<div class="gt" style="${cols}">`;
@@ -393,15 +393,15 @@ function gantt(cols,headCells,rows,span){let h=`<div class="gt" style="${cols}">
 function month(){const a=D(UI.anchor),m0=iso(new Date(a.getFullYear(),a.getMonth(),1)),m1=iso(new Date(a.getFullYear(),a.getMonth()+1,0)),g0=satOf(m0),T=today();
   const nW=Math.ceil((diff(g0,m1)+1)/7),wk=[...Array(nW)].map((_,i)=>add(g0,7*i));
   const head=`<div class="mg mh">${[...Array(7)].map((_,i)=>`<div>${tr(...DAYS[i])}</div>`).join('')}</div>`;
-  const multi=VT().filter(t=>!t.time&&!t.main&&!isAcad(t)&&t.s!==t.e);
+  const multi=VT().filter(t=>!t.time&&!t.main&&t.s!==t.e);
   const body=`<div class="mw" style="grid-template-rows:repeat(${nW},minmax(118px,1fr))">${wk.map(w0=>{const w1=add(w0,6),ws=multi.filter(t=>t.s<=w1&&t.e>=w0).sort((x,y)=>x.s.localeCompare(y.s)||y.e.localeCompare(x.e)),lanes=[[],[]],extra=Array(7).fill(0);let bars='';
       for(const t of ws){const a1=Math.max(0,diff(w0,t.s)),b1=Math.min(6,diff(w0,t.e)),l=lanes.findIndex(L=>L.every(([p,q])=>b1<p||a1>q));if(l<0){for(let k=a1;k<=b1;k++)extra[k]++;continue}lanes[l].push([a1,b1]);
-        bars+=`<button class="mbar${isSel('t',t.id)?' sel':''}" data-tid="${t.id}" style="inset-inline-start:calc(${a1} * 100% / 7 + 3px);width:calc(${b1-a1+1} * 100% / 7 - 6px);top:${26+l*20}px;background:${S$.tint(col(t),30)}">${esc(nm(t))}</button>`}
+        bars+=`<button class="mbar${isSel('t',t.id)?' sel':''}" data-tid="${t.id}" style="inset-inline-start:calc(${a1} * 100% / 7 + 3px);width:calc(${b1-a1+1} * 100% / 7 - 6px);top:${26+l*20}px;background:${isAcad(t)?'var(--meet)':S$.tint(col(t),30)}">${esc(nm(t))}</button>`}
       const used=lanes.filter(L=>L.length).length;
       return `<div class="mrow">${[...Array(7)].map((_,i)=>{const d=add(w0,i),ac=acadOn(d),items=dueOn(d),sess=VT().filter(t=>t.time&&t.s===d&&!isAcad(t)).sort((x,y)=>x.time[0]-y.time[0]),h=dayLoad(d);
           const chips=[...items.filter(x=>x.ms),...sess.map(t=>({t,txt:`${hm(t.time[0])} ${nm(t)}`,ms:!!t.ms})),...items.filter(x=>!x.ms)],show=chips.slice(0,3),more=chips.length-show.length+extra[i];
-          const lab=ac.filter(t=>t.s===d||i===0||t.s===t.e).map(t=>`<span class="mac${t.s===t.e?' one':''}">${esc(nm(t))}</span>`).join('');
-          return `<div class="mc${d.slice(0,7)!==m0.slice(0,7)?' out':''}${d===T?' today':''}${ac.some(t=>t.s!==t.e)?' acad':''}${SEL&&SEL.d===d?' sel':''}" data-day="${d}"><div class="mt"><b>${D(d).getDate()}</b>${lab}</div><div class="mi" style="margin-top:${used*20+2}px">${show.map(x=>`<button class="chip${x.ms?' ms':''}${d<T?' late':''}" data-tid="${x.t.id}"><i class="sw" style="background:${S$.color(col(x.t))}"></i><span>${esc(x.txt)}</span></button>`).join('')}${more>0?`<span class="more">+${more}</span>`:''}</div>${h?`<i class="ld ${h>=6?'hi':h>=3?'mid':'lo'}" style="width:${Math.min(100,h/8*100)}%"></i>`:''}</div>`}).join('')}${bars}</div>`}).join('')}</div>`;
+          const lab=ac.filter(t=>t.s===t.e).map(t=>`<span class="mac${t.s===t.e?' one':''}">${esc(nm(t))}</span>`).join('');
+          return `<div class="mc${d.slice(0,7)!==m0.slice(0,7)?' out':''}${d===T?' today':''}${isOff(d)?' off':''}${SEL&&SEL.d===d?' sel':''}" data-day="${d}"><div class="mt"><b>${D(d).getDate()}</b>${lab}</div><div class="mi" style="margin-top:${used*20+2}px">${show.map(x=>`<button class="chip${x.ms?' ms':''}${d<T?' late':''}" data-tid="${x.t.id}"><i class="sw" style="background:${S$.color(col(x.t))}"></i><span>${esc(x.txt)}</span></button>`).join('')}${more>0?`<span class="more">+${more}</span>`:''}</div>${h?`<i class="ld ${h>=6?'hi':h>=3?'mid':'lo'}" style="width:${Math.min(100,h/8*100)}%"></i>`:''}</div>`}).join('')}${bars}</div>`}).join('')}</div>`;
   return[head,body]}
 /* ahead: countdown to the coming milestones, the load of the next 8 weeks, every milestone by week */
 function outlook(){const T=today(),ms=msList(T);
@@ -414,8 +414,8 @@ function outlook(){const T=today(),ms=msList(T);
   return['',`<div class="op">
     <div class="oh2">${tr('المحطات القادمة','Coming milestones')}${INF(tr('المحطة مهمة عليها علامة «محطة مهمة» في خصائصها. الرقم = الأيام الباقية؛ الأحمر = باقٍ 3 أيام أو أقل وإنجازها أقل من النصف.','A milestone is a task marked «Milestone» in its properties. The number = days left; red = 3 days or less and under half done.'))}</div>
     ${ms.length?`<div class="ocs">${ms.slice(0,6).map(card).join('')}</div>`:`<div class="s-hint">${tr('لا محطات قادمة','No coming milestones')}</div>`}
-    <div class="oh2">${tr('الازدحام في الأسابيع القادمة','Load in the coming weeks')}${INF(tr('ساعات اللقاءات والجلسات في كل أسبوع، وعدد ما يُستحق فيه. الأحمر 25 ساعة أو أكثر. المخطّط بخطوط = نصفيات أو نهائيات أو إجازة. اضغط أسبوعًا لفتحه.','Hours of meetings and sessions in each week, and how much is due. Red = 25 hours or more. Hatched = midterms, finals or a break. Tap a week to open it.'))}</div>
-    <div class="ow">${W.map(w=>`<button class="owk ${lvl(w.h)}${w.ac.length?' acad':''}" data-wk="${w.a}"><span class="oh">${Math.round(w.h)} ${tr('س','h')}</span><span class="obar"><i style="height:${Math.max(3,w.h/hmax*100)}%"></i></span><span class="odt">${D(w.a).getDate()} ${tr(...MON[D(w.a).getMonth()])}</span><span class="odu">${w.due?`${w.due} ${tr('مستحق','due')}`:'–'}</span><span class="odu">${w.m?`◆ ${w.m}`:''}</span>${w.ac.length?`<span class="oac">${esc(w.ac[0])}</span>`:''}</button>`).join('')}</div>
+    <div class="oh2">${tr('الازدحام في الأسابيع القادمة','Load in the coming weeks')}${INF(tr('ساعات اللقاءات والجلسات في كل أسبوع، وعدد ما يُستحق فيه. الأحمر 25 ساعة أو أكثر. تحت الأسبوع اسم الفترة الأكاديمية إن وُجدت. اضغط أسبوعًا لفتحه.','Hours of meetings and sessions in each week, and how much is due. Red = 25 hours or more. Under a week, the academic period if there is one. Tap a week to open it.'))}</div>
+    <div class="ow">${W.map(w=>`<button class="owk ${lvl(w.h)}" data-wk="${w.a}"><span class="oh">${Math.round(w.h)} ${tr('س','h')}</span><span class="obar"><i style="height:${Math.max(3,w.h/hmax*100)}%"></i></span><span class="odt">${D(w.a).getDate()} ${tr(...MON[D(w.a).getMonth()])}</span><span class="odu">${w.due?`${w.due} ${tr('مستحق','due')}`:'–'}</span><span class="odu">${w.m?`◆ ${w.m}`:''}</span>${w.ac.length?`<span class="oac">${esc(w.ac[0])}</span>`:''}</button>`).join('')}</div>
     ${groups.length?`<div class="oh2">${tr('كل المحطات','Every milestone')}</div>`+groups.map(g=>`<div class="og"><div class="ogh">${tr('أسبوع','Week of')} ${fdate(g.k,{day:'numeric',month:'long'})}</div><div class="s-list">${g.L.map(x=>{const n=diff(T,x.d),p=isAcad(x.t)?null:pct(x.t);return `<button class="s-li" data-tid="${x.t.id}"><i class="sw" style="background:${S$.color(col(x.t))}"></i><span class="l">${esc(nm(x.t))}</span><span class="tm">${fdate(x.d,{weekday:'short',day:'numeric',month:'short'})}</span>${p!=null?`<span class="tm">${p}%</span>`:''}<span class="cd${n<=3?' soon':''}">${left(x.d)}</span></button>`}).join('')}</div></div>`).join(''):''}
   </div>`]}
 function year(){const a=D(UI.anchor),y0=new Date(a.getFullYear(),a.getMonth(),1),M=[...Array(13)].map((_,i)=>new Date(y0.getFullYear(),y0.getMonth()+i,1)),idx=s=>{const d=D(s);return (d.getFullYear()-y0.getFullYear())*12+d.getMonth()-y0.getMonth()};
@@ -444,7 +444,7 @@ function renderInfo(){const[s0,e0]=range(),T=today(),inP=VT().filter(t=>!isAcad(
   S$.info([`${inP.length} ${tr('مهام','tasks')} · ${tr('منجز','done')} ${sd}/${subs} · ${pp}%`+(late?` · ${late} ${tr('متأخرة','overdue')}`:'')])}
 
 /* ---------- start card: categories, recurring meetings, sync ---------- */
-function renderNav(){const b=$('#navBody');if(!b)return;const g=DB.set.gh,hid=Object.values(UI.hide).some(Boolean)||UI.hideM;
+function renderNav(){const b=$('#navBody');if(!b||$('#navPane').hidden)return;const g=DB.set.gh,hid=Object.values(UI.hide).some(Boolean)||UI.hideM;
   const sec=(k,title,actions,body)=>`<div class="s-sec${S$.secFolded('org-'+k)?' min':''}" data-sec="org-${k}"><div class="s-st"><span class="n">${title}</span>${actions}<button class="s-btn" data-s="secfold" data-ic="chevron-up" data-tk="collapse"></button></div>${body}</div>`;
   const cats=DB.cats.map(c=>`<button class="s-li${UI.hide[c.id]?' off':''}" data-cat="${esc(c.id)}"><i class="sw" style="background:${S$.color(c.c)}"></i><span class="l">${esc(nm(c))}</span><span class="n">${DB.tasks.filter(x=>x.cat===c.id).length}</span><span class="s-btn" data-ic="${UI.hide[c.id]?'eye-off':'eye'}"></span></button>`).join('')+
     `<button class="s-li${UI.hideM?' off':''}" data-catm="1"><i class="sw" style="background:var(--meet);box-shadow:inset 0 0 0 1px var(--line2)"></i><span class="l">${tr('اللقاءات المتكررة','Recurring meetings')}</span><span class="s-btn" data-ic="${UI.hideM?'eye-off':'eye'}"></span></button>`;
@@ -461,7 +461,14 @@ function renderNav(){const b=$('#navBody');if(!b)return;const g=DB.set.gh,hid=Ob
 
 /* ---------- end card: properties of the selection, or today's brief ---------- */
 let propsT=0;
-function renderProps(){const b=$('#propBody');if(!b)return;const card=$('#cProps');S$.morph(card,()=>{b.innerHTML=propsHTML();S$.icons(b);S$.apply(b)},{inner:b});wireProps(b)}
+function renderProps(){const b=$('#propBody');if(!b||$('#propPane').hidden)return;b.innerHTML=propsHTML();S$.icons(b);S$.apply(b);wireProps(b);
+  $('#propT').textContent=SEL&&SEL.t?tr('المهمة','Task'):SEL&&SEL.k?tr('اللقاء','Meeting'):tr('موجز اليوم','Day brief')}
+/* 2.4: the Navigator and Properties are spaces inside the calendar card (as in Marks 2.3); they push the calendar aside */
+const narrow=()=>innerWidth<1000;
+function navOpen(on){if(on&&narrow())$('#propPane').hidden=true;$('#navPane').hidden=!on;$('#bNav').classList.toggle('on',!!on);UI.navOn=!!on;uiSave();if(on)renderNav();dayWidth()}
+const propOn=()=>!$('#propPane').hidden;
+function propOpen(on){if(on&&narrow())navOpen(false);$('#propPane').hidden=!on;if(on)renderProps();dayWidth()}
+let selTap=null;
 const sec=(k,title,actions,body,cls)=>`<div class="s-sec${cls?' '+cls:''}${S$.secFolded('org-'+k)?' min':''}" data-sec="org-${k}"><div class="s-st"><span class="n">${title}</span>${actions||''}<button class="s-btn" data-s="secfold" data-ic="chevron-up" data-tk="collapse"></button></div>${body}</div>`;
 const fld=(k,inner,cls)=>`<label class="s-field${cls?' '+cls:''}">${k?`<span class="k">${k}</span>`:''}${inner}</label>`;
 const timeOpts=v=>{const x=Math.round((v??10)*4)/4;let o='';for(let q=0;q<=96;q++){const h=q/4;o+=`<option value="${h}" ${h===x?'selected':''}>${hm(h)}</option>`}return o};
@@ -558,7 +565,7 @@ function wireProps(b){const T=SEL&&SEL.t&&DB.tasks.find(x=>x.id===SEL.t);const o
 function restage(T){if(T.kind!=='assess')return;const fresh=stagesFor(T);(T.subs||[]).forEach(s=>{const f=fresh.find(x=>x.id===s.id);if(f)s.due=f.due})}
 
 /* select a task or meeting: its properties open in the end card; reveal it in the week if asked */
-function select(s,reveal){dropEmptyNew(s);SEL=s;const c=$('#cProps');if(c&&c.classList.contains('min'))S$.fold(c,false,true);
+function select(s,reveal){dropEmptyNew(s);SEL=s;const k=JSON.stringify(s||null),now=Date.now();if(reveal||(selTap&&selTap.k===k&&now-selTap.t<450)){selTap=null;propOpen(true)}else selTap={k,t:now};
   if(reveal&&s){let d=null;if(s.t){const t=DB.tasks.find(x=>x.id===s.t);if(t)d=t.time?t.s:(t.s<=today()&&t.e>=today()?today():t.s)}else{const o=occAt(s.k);if(o)d=o.date}
     if(d&&(d<UI.ws||d>add(UI.ws,6))){UI.ws=satOf(d);UI.anchor=d}}
   render()}
@@ -566,7 +573,7 @@ function select(s,reveal){dropEmptyNew(s);SEL=s;const c=$('#cProps');if(c&&c.cla
 function dropEmptyNew(next){if(!SEL||!SEL.t||(next&&next.t===SEL.t))return;const t=DB.tasks.find(x=>x.id===SEL.t);if(t&&t._new&&!(t.ar||'').trim()){DB.tasks=DB.tasks.filter(x=>x!==t);save(false,true);lastSaved=dataOf()}else if(t&&t._new){delete t._new;save()}}
 function newTask(pre){dropEmptyNew();const d=UI.zoom==='week'?(UI.ws<=today()&&today()<=add(UI.ws,6)?today():UI.ws):today();
   const t=Object.assign({id:uid(),cat:UI.lastCat&&DB.cats.some(c=>c.id===UI.lastCat)?UI.lastCat:(DB.cats[0]||{}).id,ar:'',en:'',s:d,e:d,time:null,main:false,confirm:false,kind:'task',n:0,subs:[],note:'',_new:true},pre||{});if(t.time)t.e=t.s;
-  DB.tasks.push(t);SEL={t:t.id};const c=$('#cProps');if(c&&c.classList.contains('min'))S$.fold(c,false,true);render();setTimeout(()=>{const i=$('#pAr');if(i)i.focus()},80)}
+  DB.tasks.push(t);SEL={t:t.id};propOpen(true);render();setTimeout(()=>{const i=$('#pAr');if(i)i.focus()},80)}
 
 /* ---------- drag: move a block (15-minute steps, across days), or stretch it from its bottom edge; a tap selects it ---------- */
 let G=null,lastTap=null,lpAdd=0,eatClick=0;
@@ -763,8 +770,9 @@ function calendar(){const u=calUrl();
         if(b.id==='cF')saveFile(`organize-${today()}.ics`,new Blob([buildIcs()],{type:'text/calendar'}))})}})}
 
 /* ---------- settings ---------- */
-function settings(){const S=DB.set,g=S.gh;
-  S$.sheet({title:t('set'),body:`<div class="dlab lab2">${tr('موجز اليوم والتنبيهات','Brief and alerts')}${INF(tr('ساعة موجز اليوم في تقويم آبل، والتنبيه بالدقائق قبل كل لقاء وكل جلسة.','The time of the daily brief in Apple Calendar, and alerts in minutes before each meeting and session.'))}</div>
+function settings(){const S=DB.set,g=S.gh;let off=(S.off||[]).slice();
+  S$.settings({title:t('set'),body:`<div class="dlab lab2">${tr('أيام العطلة الأسبوعية','Weekly days off')}${INF(tr('تظهر بلون خفيف في خلفية الأسبوع والشهر.','Shown with a light background in the week and the month.'))}</div><div class="offs" id="sOff">${[0,1,2,3,4,5,6].map(i=>`<button class="tog${off.includes(i)?' on':''}" data-off="${i}"><span class="chk">${off.includes(i)?ic('check'):''}</span>${tr(...DAYS[i])}</button>`).join('')}</div>
+    <div class="dlab lab2">${tr('موجز اليوم والتنبيهات','Brief and alerts')}${INF(tr('ساعة موجز اليوم في تقويم آبل، والتنبيه بالدقائق قبل كل لقاء وكل جلسة.','The time of the daily brief in Apple Calendar, and alerts in minutes before each meeting and session.'))}</div>
     <div class="dlr3">${fld(tr('الموجز','Brief'),`<input type="time" id="sB" value="${esc(S.brief)}">`)}${fld(tr('اللقاءات','Meetings'),`<input type="number" id="sM" value="${+S.alMeet}">`,'')}${fld(tr('الجلسات','Sessions'),`<input type="number" id="sSe" value="${+S.alSess}">`)}</div>
     <div class="dlab">${tr('مراحل التقييم (بالأيام)','Assessment stages (days)')}</div>
     <div class="dlr">${fld(tr('التحضير قبل النشر','Prepare before publish'),`<input type="number" id="sP1" value="${+S.prep}">`)}${fld(tr('النشر قبل التسليم','Publish before due'),`<input type="number" id="sP2" value="${+S.pub}">`)}${fld(tr('تسليمات/يوم','Graded per day'),`<input type="number" id="sP3" value="${+S.perDay}">`)}${fld(tr('الرصد بعد التصحيح','Post after grading'),`<input type="number" id="sP4" value="${+S.post}">`)}</div>
@@ -773,9 +781,10 @@ function settings(){const S=DB.set,g=S.gh;
     ${fld(tr('المفتاح','Token'),`<input id="gT" type="password" value="${esc(g.token)}" autocapitalize="off" autocomplete="off" dir="ltr" placeholder="github_pat_…">`)}
     <button class="tog${S.auto?' on':''}" id="gA"><span class="chk">${S.auto?ic('check'):''}</span>${tr('تطبيق تعديلات Claude مباشرة (مع إمكانية التراجع)','Apply Claude’s changes at once (with undo)')}</button>`,
     foot:`<button class="s-btn w" data-x>${tr('إلغاء','Cancel')}</button><button class="s-btn w dark" id="sOk">${tr('حفظ','Save')}</button>`,onOpen:d=>{let auto=S.auto;
+      $$('[data-off]',d).forEach(b=>b.onclick=()=>{const i=+b.dataset.off,on=!off.includes(i);off=on?[...off,i]:off.filter(x=>x!==i);b.classList.toggle('on',on);b.querySelector('.chk').innerHTML=on?ic('check'):''});
       $('#gA',d).onclick=e=>{auto=!auto;const b=e.currentTarget;b.classList.toggle('on',auto);b.querySelector('.chk').innerHTML=auto?ic('check'):''};
       $('#sOk',d).onclick=()=>{const v=id=>$('#'+id,d).value;
-        S.brief=v('sB')||'07:00';S.alMeet=+v('sM')||0;S.alSess=+v('sSe')||0;S.prep=+v('sP1')||3;S.pub=+v('sP2')||7;S.perDay=+v('sP3')||40;S.post=+v('sP4')||2;S.auto=auto;
+        S.brief=v('sB')||'07:00';S.alMeet=+v('sM')||0;S.alSess=+v('sSe')||0;S.prep=+v('sP1')||3;S.pub=+v('sP2')||7;S.perDay=+v('sP3')||40;S.post=+v('sP4')||2;S.auto=auto;S.off=off.sort();
         const ch=g.owner!==v('gO').trim()||g.repo!==v('gR').trim();g.owner=v('gO').trim();g.repo=v('gR').trim()||'organize-inbox';g.token=v('gT').trim();if(ch){DB.sync.etag='';lastState=''}lastIcs='';
         save();S$.closeSheet();render();if(ghOk()){checkInbox(true);pushAll()}}}})}
 
@@ -785,7 +794,7 @@ function showKeys(){S$.sheet({title:t('keys'),body:`<div class="dlab lab2">${tr(
 const goToday=()=>{if(UI.zoom==='week'){const T=today();UI.ws=UI.ws===T?satOf(T):T}UI.anchor=today();render(false);renderInfo()};
 const step=k=>{if(UI.zoom==='next')return;if(UI.zoom==='week'){UI.ws=add(UI.ws,7*k);UI.anchor=UI.ws}else{const d=D(UI.anchor);UI.anchor=iso(new Date(d.getFullYear(),d.getMonth()+(UI.zoom==='month'?k:12*k),1))}render(false);renderInfo()};
 const setZoom=z=>{UI.zoom=z;if(z==='week')UI.ws=satOf(UI.anchor<=today()&&today()<=add(UI.anchor,30)?today():UI.anchor);uiSave();render(false);renderInfo()};
-const showBrief=()=>{dropEmptyNew();SEL=null;const c=$('#cProps');if(c&&c.classList.contains('min'))S$.fold(c,false,true);DB.sync.lastBrief=today();save(false);render()};
+const showBrief=()=>{dropEmptyNew();SEL=SEL&&SEL.d?SEL:null;propOpen(true);DB.sync.lastBrief=today();save(false);render()};
 
 /* ---------- Navigator menu ≡: rare app-wide actions (one home each) ---------- */
 function openMenu(btn){const dark=S$.theme()==='dark',en=S$.lang()==='en';
@@ -815,6 +824,7 @@ document.addEventListener('click',e=>{const g=x=>e.target.closest(x);let n;
   if(g('#brf')){showBrief();return}
   if(g('#bUndo')){undo(false);return}if(g('#bRedo')){undo(true);return}
   if(g('#bMenu')){openMenu(g('#bMenu'));return}
+  if(g('#bNav')){navOpen($('#navPane').hidden);return}if(g('#bNavX')){navOpen(false);return}if(g('#bPropX')){propOpen(false);return}
   if(g('#imp2')){$('#fImp').click();return}
   if(g('#nIcs')){calendar();return}
   if(g('#nSyn')){checkInbox(true);return}
@@ -823,7 +833,7 @@ $('#tabs').addEventListener('change',e=>setZoom(e.detail.value));
 $('#fImp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
 document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||document.querySelector('.s-veil,.s-pop'))return;
-  if(e.key==='Escape'){if(SEL){if(document.activeElement)document.activeElement.blur();dropEmptyNew();SEL=null;render()}return}
+  if(e.key==='Escape'){if(propOn()){propOpen(false);return}if(SEL){if(document.activeElement)document.activeElement.blur();dropEmptyNew();SEL=null;render()}return}
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
   if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){e.preventDefault();undo(e.shiftKey);return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -846,11 +856,11 @@ document.addEventListener('visibilitychange',onVisible);addEventListener('pagesh
 S$.init({app:'Organize',ver:APP_VER,strings:STR,lang:'ar',stage:'#stage',onLang:()=>render(),onTheme:()=>render(false)});
 S$.registerSW('./sw.js');
 /* the start card starts folded (the calendar gets the room); it remembers what you choose */
-try{if(localStorage.getItem('studio-card-cNav')==null)S$.fold($('#cNav'),true,false)}catch(e){}
+$('#bNav').innerHTML=S$.ic('panel-left','flip');
 (async()=>{idb=await idbOpen();await load();moveOldNotes();lastSaved=dataOf();undoBtns();
   if(window.__ORGANIZE_TEST){applyData(window.__ORGANIZE_TEST);window.__org={buildIcs,applyOp,briefText,render,save,enOf,get DB(){return DB},get UI(){return UI},get SEL(){return SEL}}}
   if(DB.sync.lastBrief!==today())DB.sync.lastBrief=today();
-  render();new ResizeObserver(()=>requestAnimationFrame(dayWidth)).observe($('#view'));
+  if(UI.navOn)navOpen(true);render();new ResizeObserver(()=>requestAnimationFrame(dayWidth)).observe($('#view'));
   hashAct();checkInbox();clearInterval(inboxT);inboxT=setInterval(()=>{if(document.visibilityState==='visible')checkInbox()},600000);
   setInterval(()=>{if(UI.zoom==='week'&&!busy()&&!document.querySelector('.s-veil'))renderView()},300000)})();
 }
