@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organize"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ececeb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Organize</title>
 <script>/* first run on Studio Core: carry language and theme over from Organize 1.x */try{if(!localStorage.getItem('studio-ui')){var o=JSON.parse(localStorage.getItem('organize-ui')||'{}');if(o.lang||o.theme)localStorage.setItem('studio-ui',JSON.stringify({lang:o.lang==='en'?'en':'ar',theme:o.theme==='dark'?'dark':'light'}))}}catch(e){}</script>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.18.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.18.1">
 <style>
 /* Organize 2 — the calendar on Studio Core (floating cards over a fixed workspace).
    Workspace: the calendar card (#wcard) the full width of the screen, between the top band and the toolbar.
@@ -336,13 +336,13 @@
   </div>
 </div>
 <input type="file" id="fImp" accept=".json,application/json">
-<script src="../Studio-core/1/icons.js?v=1.18.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.18.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.18.1"></script>
+<script src="../Studio-core/1/studio.js?v=1.18.1"></script>
 <script src="wisdom.js"></script>
 <script>
 'use strict';
 {
-const APP_VER='3.3.2';
+const APP_VER='3.3.3';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -972,20 +972,18 @@ function findOpen(){S$.sheet({title:t('findB'),body:`<label class="s-field"><inp
 function settings(){const S=DB.set;let off=(S.off||[]).slice(),dc=defCat(),hij=S.hij!==false,ho=+S.hijOff||0;
   const hrs=(id,v,a,b)=>`<select id="${id}">${[...Array(b-a+1)].map((_,i)=>a+i).map(h=>`<option value="${h}" ${h===v?'selected':''}>${hm(h)}</option>`).join('')}</select>`;
   const dark=S$.theme()==='dark',en=S$.lang()==='en';
-  S$.settings({title:t('set'),key:false,lang:false,body:`<div class="dlab">${tr('المظهر','Appearance')}</div>
-    <div class="dlr"><div class="s-seg" id="sTheme"><button data-v="light" class="${dark?'':'on'}">${tr('فاتح','Light')}</button><button data-v="dark" class="${dark?'on':''}">${tr('داكن','Dark')}</button></div></div>
-    <div class="dlab lab2">${tr('أيام العطلة الأسبوعية','Weekly days off')}${INF(tr('تظهر بلون خفيف في خلفية الأسبوع والشهر.','Shown with a light background in the week and the month.'))}</div><div class="offs" id="sOff">${[0,1,2,3,4,5,6].map(i=>`<button class="tog${off.includes(i)?' on':''}" data-off="${i}">${S$.chk(off.includes(i))}${tr(...DAYS[i])}</button>`).join('')}</div>
+  S$.settings({title:t('set'),key:false,lang:false,dark:false,body:`<div class="dlab lab2">${tr('أيام العطلة الأسبوعية','Weekly days off')}${INF(tr('تظهر بلون خفيف في خلفية الأسبوع والشهر.','Shown with a light background in the week and the month.'))}</div><div class="offs" id="sOff">${[0,1,2,3,4,5,6].map(i=>`<button class="tog${off.includes(i)?' on':''}" data-off="${i}">${S$.chk(off.includes(i))}${tr(...DAYS[i])}</button>`).join('')}</div>
     <div class="dlab">${tr('ساعات اليوم','Hours of the day')}</div>
     <div class="dlr">${fld(tr('من','From'),hrs('sH0',+S.h0||6,0,12))}${fld(tr('إلى','To'),hrs('sH1',+S.h1||24,13,24))}</div>
     <div class="dlab">${tr('التصنيف الافتراضي','Default category')}</div>
     <div class="s-grid"><button class="s-sel c2" id="sDef"><i class="sw" style="background:${S$.color(catOf(defCat()).c)}"></i><span class="v">${esc(nm(catOf(defCat())))}</span>${ic('chevron-down')}</button><span></span></div>
     <div class="dlab lab2 swr">${tr('التاريخ الهجري','Hijri date')}${INF(tr('حساب أم القرى. بداية الشهر في فلسطين تتبع إعلان دار الإفتاء الفلسطينية، فعدّله بيوم عند الحاجة.','Umm al-Qura. In Palestine the month starts with the Dar al-Ifta announcement; adjust by a day when needed.'))}<span class="sp"></span>${S$.sw(S.hij!==false,'id="sHij"')}</div>
     <div class="dlr" id="sHoR"${S.hij===false?' hidden':''}><div class="s-seg" id="sHo">${[-1,0,1].map(x=>`<button data-v="${x}" class="${(+S.hijOff||0)===x?'on':''}">${x>0?'+1':x}</button>`).join('')}</div></div>
-    ${S$.langRow()}${S$.setRow({label:tr('مفتاح GitHub','GitHub key'),value:ghOk()?tr('مربوط','Linked'):tr('غير مربوط','Not linked'),end:`<button class="s-btn w" id="sKey">${ghOk()?tr('تغيير','Change'):tr('ربط','Link')}</button>`})}<div class="acts"><button class="s-li" id="sIcs">${ic('calendar-arrow-up')}<span class="l">${t('ics')}</span></button><button class="s-li" id="sBak">${ic('archive')}<span class="l">${t('bak')}</span></button></div>`,
+    ${S$.darkRow()}${S$.langRow()}${S$.setRow({label:tr('مفتاح GitHub','GitHub key'),value:ghOk()?tr('مربوط','Linked'):tr('غير مربوط','Not linked'),end:`<button class="s-btn w" id="sKey">${ghOk()?tr('تغيير','Change'):tr('ربط','Link')}</button>`})}<div class="acts"><button class="s-li" id="sIcs">${ic('calendar-arrow-up')}<span class="l">${t('ics')}</span></button><button class="s-li" id="sBak">${ic('archive')}<span class="l">${t('bak')}</span></button></div>`,
     foot:`<span class="sp"></span><button class="s-btn w dark" id="sOk">${tr('حفظ','Save')}</button><button class="s-btn w" data-x>${tr('إلغاء','Cancel')}</button>`,onOpen:d=>{
       
       $('#sDef',d).onclick=e=>S$.select(e.currentTarget,DB.cats.map(c=>({v:c.id,t:nm(c),sw:S$.color(c.c)})),dc,v=>{dc=v;const c=catOf(v),bt=$('#sDef',d);bt.querySelector('.v').textContent=nm(c);bt.querySelector('.sw').style.background=S$.color(c.c)});
-      $('#sHij',d).addEventListener('change',e=>{hij=!!e.detail.value;$('#sHoR',d).hidden=!hij});$('#sHo',d).addEventListener('change',e=>{ho=+e.detail.value});$('#sTheme',d).addEventListener('change',e=>S$.setTheme(e.detail.value));
+      $('#sHij',d).addEventListener('change',e=>{hij=!!e.detail.value;$('#sHoR',d).hidden=!hij});$('#sHo',d).addEventListener('change',e=>{ho=+e.detail.value});
       $$('[data-off]',d).forEach(b=>b.onclick=()=>{const i=+b.dataset.off,on=!off.includes(i);off=on?[...off,i]:off.filter(x=>x!==i);b.classList.toggle('on',on);S$.setChk(b,on)});
       $('#sIcs',d).onclick=()=>{S$.closeSheet();calendar(true)};$('#sKey',d).onclick=()=>{S$.closeSheet();ghKey(true)};$('#sBak',d).onclick=()=>{S$.closeSheet();backup(true)};
       $('#sOk',d).onclick=()=>{const v=id=>$('#'+id,d).value;
