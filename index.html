@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organize"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ececeb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Organize</title>
 <script>/* first run on Studio Core: carry language and theme over from Organize 1.x */try{if(!localStorage.getItem('studio-ui')){var o=JSON.parse(localStorage.getItem('organize-ui')||'{}');if(o.lang||o.theme)localStorage.setItem('studio-ui',JSON.stringify({lang:o.lang==='en'?'en':'ar',theme:o.theme==='dark'?'dark':'light'}))}}catch(e){}</script>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.20.0">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.20.1">
 <style>
 /* Organize 2 — the calendar on Studio Core (floating cards over a fixed workspace).
    Workspace: the calendar card (#wcard) the full width of the screen, between the top band and the toolbar.
@@ -21,8 +21,10 @@
    The Navigator and Properties float over the calendar and never change it (no padding, no narrower days). */
 /* 2.4 (user notes 2026-12-09, as in Marks 2.3): one card from the top margin to the bottom margin (= the side margin);
    the Navigator and Properties are spaces inside it that open on demand and push the calendar aside. */
-#wcard{top:calc(var(--sat) + var(--m));bottom:var(--mb);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:top .3s cubic-bezier(.2,.8,.2,1),bottom .3s cubic-bezier(.2,.8,.2,1)}
-.s-min #wcard{top:calc(var(--sat) + var(--m))}
+/* 3.5.1: core brand bar (Studio.brand, rule 21) above the card; the card starts --brh lower */
+#obr{position:absolute;top:calc(var(--sat) + var(--m));inset-inline:calc(var(--m) + var(--sal)) calc(var(--m) + var(--sar))}
+#wcard{top:calc(var(--sat) + var(--m) + var(--brh));bottom:var(--mb);inset-inline-start:calc(var(--m) + var(--sal));inset-inline-end:calc(var(--m) + var(--sar));transition:top .3s cubic-bezier(.2,.8,.2,1),bottom .3s cubic-bezier(.2,.8,.2,1)}
+.s-min #wcard{top:calc(var(--sat) + var(--m) + var(--brh))}
 #wcard>.s-top{gap:4px}
 .obody{flex:1;min-height:0;display:flex}
 .obody>#view{flex:1;min-width:0}
@@ -308,6 +310,7 @@
 </style></head><body>
 <div class="s-app" id="app">
   <div class="s-stage" id="stage">
+    <div id="obr"></div>
     <div class="s-wcard" id="wcard">
       <div class="s-top">
         <div class="s-tabs" id="tabs"><button data-v="today" data-t="todayT"></button><button data-v="week" data-t="week"></button><button data-v="year" data-t="year"></button><button data-v="notes" data-t="notesT"></button></div>
@@ -336,13 +339,13 @@
   </div>
 </div>
 <input type="file" id="fImp" accept=".json,application/json">
-<script src="../Studio-core/1/icons.js?v=1.20.0"></script>
-<script src="../Studio-core/1/studio.js?v=1.20.0"></script>
+<script src="../Studio-core/1/icons.js?v=1.20.1"></script>
+<script src="../Studio-core/1/studio.js?v=1.20.1"></script>
 <script src="wisdom.js"></script>
 <script>
 'use strict';
 {
-const APP_VER='3.5.0';
+const APP_VER='3.5.1';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1063,7 +1066,7 @@ let inboxT=0;
 function onVisible(){if(document.visibilityState!=='visible')return;checkInbox();if(UI.opened!==today()){UI.opened=today();UI.day=today();UI.zoom='today';uiSave();render()}if(DB.sync.lastBrief!==today()&&!SEL){DB.sync.lastBrief=today();save(false)}if(!busy())render()}
 document.addEventListener('visibilitychange',onVisible);addEventListener('pageshow',e=>{if(e.persisted)onVisible()});addEventListener('online',()=>{checkInbox();queueSync()});
 
-S$.init({app:'Organize',ver:APP_VER,strings:STR,lang:'ar',stage:'#stage',keys:()=>KEYS(),onLang:()=>render(),onTheme:()=>render(false)});
+S$.init({app:'Organize',ver:APP_VER,strings:STR,lang:'ar',stage:'#stage',keys:()=>KEYS(),onLang:()=>render(),onTheme:()=>render(false)});S$.brand({into:$('#obr')});
 /* 3.1.0 (user 2026-12-10, as in Marks 2.4): one «+» for everything the app adds, and ≡ at the end of the top bar for the rest */
 const newNote=(d0)=>{const d=typeof d0==='string'?d0:today();DB.dayNotes[d]=DB.dayNotes[d]||{t:' '};noteNew=d;if(UI.zoom!=='notes')setZoom('notes');else render();setTimeout(()=>{const x=$(`[data-dnote="${d}"]`);if(x){x.focus();if(x.value===' ')x.value=''}},60)};
 S$.addMenu($('#bAdd'),()=>[{ic:'calendar-check',t:tr('مهمة','Task'),kbd:'N',act:()=>newTask()},{ic:'book-open-text',t:tr('ملاحظة','Note'),act:newNote},{ic:'tags',t:tr('تصنيف','Category'),act:()=>{catWin();setTimeout(()=>{const b=$('#catNew');if(b)b.click()},0)}}]);
