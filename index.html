@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organize"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ececeb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><title>Organize</title>
 <script>/* first run on Studio Core: carry language and theme over from Organize 1.x */try{if(!localStorage.getItem('studio-ui')){var o=JSON.parse(localStorage.getItem('organize-ui')||'{}');if(o.lang||o.theme)localStorage.setItem('studio-ui',JSON.stringify({lang:o.lang==='en'?'en':'ar',theme:o.theme==='dark'?'dark':'light'}))}}catch(e){}</script>
-<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.19.1">
+<link rel="stylesheet" href="../Studio-core/1/studio.css?v=1.20.0">
 <style>
 /* Organize 2 — the calendar on Studio Core (floating cards over a fixed workspace).
    Workspace: the calendar card (#wcard) the full width of the screen, between the top band and the toolbar.
@@ -28,7 +28,7 @@
 .obody>#view{flex:1;min-width:0}
 .pane{width:var(--cw);flex:none;display:flex;flex-direction:column;min-height:0;background:var(--card)}
 .pane[hidden]{display:none}
-#propPane{border-inline-start:1px solid var(--line)}
+#propPane{border-inline-end:1px solid var(--line)}
 @media (max-width:900px){#tabs>button{padding-inline:8px}#wcard>.s-top{gap:0}.per{padding-inline:2px}}
 .tday{padding:var(--g);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--g);align-content:start}
 @media (max-width:900px){.tday{grid-template-columns:minmax(0,1fr)}}
@@ -73,7 +73,7 @@
 /* 3.3.0 «اليوم» (user design 2026-12-10, mockup «تجربة: الصورة كاملة»): the picture fills the whole view;
    day number (start) and clock (end) in the sky; greeting + load and the wisdom above one glass card at the bottom,
    split in three equal parts: month (load in greys, a dot on days with a note) · the chosen day · upcoming milestones. */
-.tv{position:relative;height:100%;min-height:520px;overflow:hidden;color:#14213d;--fdx:clamp(56px,8vw,96px)}
+.tv{position:relative;height:100%;min-height:520px;overflow:hidden;color:#14213d;--fdx:var(--fd)}
 .tv>.scn{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 100%;transition:opacity 1.2s ease}
 .tv.dk{color:#f4f2ea}
 .tv .tvt{position:absolute;top:40px;inset-inline:48px;display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:2}
@@ -177,14 +177,14 @@
 .dh{height:40px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;font-weight:600;font-size:var(--fs);border-inline-start:1px solid var(--line);white-space:nowrap;overflow:hidden}
 .dh b{font-size:var(--fl);font-variant-numeric:tabular-nums}.dh.today b{background:var(--on);color:var(--onink);border-radius:12px;padding:0 8px}
 .dh .wd{overflow:hidden;text-overflow:ellipsis}
-.lanelab{font-size:var(--fx);color:var(--ink3);font-weight:600;padding:9px 6px;border-top:1px solid var(--line)}
+.lanelab{font-size:var(--fs);color:var(--ink3);font-weight:600;padding:9px 6px;border-top:1px solid var(--line)}
 .lane{gap:4px 0;padding:6px 0;grid-auto-rows:26px}
 .lrow{border-top:1px solid var(--line)}
 .lrow>.vp{max-height:98px;overflow-y:auto;overscroll-behavior:none;scrollbar-width:none}.lrow>.vp::-webkit-scrollbar{display:none}
 .lrow>.lanelab{border-top:0}
 .lane>div{padding:0 3px;min-width:0}
 .tcol{position:relative}
-.tl{position:absolute;inset-inline:0;text-align:center;font-size:var(--fx);color:var(--ink3);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.tl{position:absolute;inset-inline:0;text-align:center;font-size:var(--fs);color:var(--ink3);transform:translateY(-50%);font-variant-numeric:tabular-nums}
 .hcol{position:relative;border-inline-start:1px solid var(--line);touch-action:pan-y;background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--PX) - 1px),var(--line) calc(var(--PX) - 1px) var(--PX))}
 .hcol.today{background-color:var(--accs)}
 .hcol.today{background-color:color-mix(in srgb,var(--acc) 5%,transparent)}
@@ -192,17 +192,17 @@
 .blk{position:absolute;border-radius:6px;overflow:hidden;touch-action:pan-y}.blk.sel{overflow:visible;z-index:3}.blk.lift{z-index:4;box-shadow:0 8px 20px rgba(0,0,0,.22);transform:scale(1.02);transition:transform .12s,box-shadow .12s}.blk.lift.drag{transition:none}
 .blk.drag{opacity:.85;z-index:4;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .blk .bar .lab{white-space:normal;align-items:flex-start;flex-direction:column;gap:0}
-.meet{background:var(--mc,var(--meet));font-size:var(--fx);color:var(--ink2);padding:4px 6px;line-height:1.3;cursor:pointer;height:100%;border-radius:6px}
+.meet{background:var(--mc,var(--meet));font-size:var(--fs);color:var(--ink2);padding:4px 6px;line-height:1.3;cursor:pointer;height:100%;border-radius:6px}
 .meet b{display:block;color:var(--ink);font-weight:600}
 .meet.moved{outline:1.5px dashed var(--ink3);outline-offset:-2px}
 .meet.cancel,.bar.cancel{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--mc,var(--meet)) 6px 8px)!important}.bar.cancel .fill{display:none}
 .grip{position:absolute;inset-inline:0;height:22px;cursor:ns-resize;touch-action:none;z-index:2}.grip.gt{top:-22px}.grip.gb{bottom:-22px}
 .grip::after{content:'';position:absolute;left:50%;width:28px;height:8px;margin-left:-14px;border-radius:4px;background:var(--card,#fff);box-shadow:inset 0 0 0 2px var(--acc)}.grip.gt::after{top:18px}.grip.gb::after{top:-4px}
-.selbox{position:absolute;inset-inline:3px;border-radius:6px;background:var(--accs);border:1.5px solid var(--acc);z-index:5;pointer-events:none;font-size:var(--fx);font-weight:600;padding:3px 6px;color:var(--acc)}
+.selbox{position:absolute;inset-inline:3px;border-radius:6px;background:var(--accs);border:1.5px solid var(--acc);z-index:5;pointer-events:none;font-size:var(--fs);font-weight:600;padding:3px 6px;color:var(--acc)}
 
 /* month and year: Gantt */
 .gt{display:grid}
-.gt .h{font-size:var(--fx);font-weight:600;color:var(--ink3);padding:10px 4px;text-align:center;border-inline-start:1px solid var(--line);white-space:nowrap}
+.gt .h{font-size:var(--fs);font-weight:600;color:var(--ink3);padding:10px 4px;text-align:center;border-inline-start:1px solid var(--line);white-space:nowrap}
 .gt .h.link{cursor:pointer;color:var(--ink)}.gt .h.cur{background:var(--on);color:var(--onink)}
 .gt .nm{padding:8px 12px;font-size:var(--f);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .gt .nm.sel{color:var(--acc);font-weight:600}
@@ -262,14 +262,14 @@
 .s-li .s-cd{margin-inline-start:2px}
 .s-li>.s-btn{width:28px;height:28px}
 .s-li.off .s-cd{opacity:.35}
-.s-li .tm{font-size:var(--fx);color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap;padding-inline-end:8px}
+.s-li .tm{font-size:var(--fs);color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap;padding-inline-end:8px}
 .s-li.late .tm{color:var(--bad)}
 .s-li.two{height:auto;min-height:var(--c);padding-block:5px;align-items:flex-start}
 .s-li.two .l{white-space:normal;line-height:1.35}
 .s-li.two .tm{padding-top:1px}
 .s-li .sin{flex:1;min-width:0;font:inherit;border:0;border-radius:6px;background:var(--btn);padding:2px 6px;color:var(--ink)}
 .mainbox{background:var(--on);color:var(--onink);border-radius:var(--rb);padding:8px 10px;font-weight:600;cursor:pointer;line-height:1.4}
-.mainbox small{display:block;font-weight:400;opacity:.75;font-size:var(--fx)}
+.mainbox small{display:block;font-weight:400;opacity:.75;font-size:var(--fs)}
 .big{height:8px;border-radius:4px;overflow:hidden;position:relative}
 .big i{position:absolute;inset-block:0;inset-inline-start:0}
 .s-li.done .l{color:var(--ink3);text-decoration:line-through}
@@ -280,7 +280,7 @@
 .tog .s-chk{margin-inline-start:2px}.togw{display:flex;align-items:center}.togw .tog{flex:1}
 .acts{display:flex;flex-direction:column;gap:2px;margin-inline:calc(-1 * var(--g))}
 .acts .s-li.bad,.acts .s-li.bad svg.i{color:var(--bad)}
-.badge{font-size:var(--fx);font-weight:600;color:var(--ink2)}
+.badge{font-size:var(--fs);font-weight:600;color:var(--ink2)}
 .err{color:var(--bad);font-size:var(--fs)}
 /* dialogs */
 .dl{display:flex;flex-direction:column;gap:var(--g)}
@@ -326,23 +326,23 @@
         <button class="s-btn" id="bAdd"></button><button class="s-btn" id="bMenu" data-ic="menu" data-tk="menuB"></button>
       </div>
       <div class="obody">
-        <div class="s-wbody" id="view"></div>
         <aside class="pane" id="propPane" hidden>
           <div class="phead"><button class="s-btn" id="bPropX" data-ic="x" data-tk="close"></button><div class="pt" id="propT"></div></div>
           <div class="pb wrapc" id="propBody"></div>
         </aside>
+        <div class="s-wbody" id="view"></div>
       </div>
     </div>
   </div>
 </div>
 <input type="file" id="fImp" accept=".json,application/json">
-<script src="../Studio-core/1/icons.js?v=1.19.1"></script>
-<script src="../Studio-core/1/studio.js?v=1.19.1"></script>
+<script src="../Studio-core/1/icons.js?v=1.20.0"></script>
+<script src="../Studio-core/1/studio.js?v=1.20.0"></script>
 <script src="wisdom.js"></script>
 <script>
 'use strict';
 {
-const APP_VER='3.4.0';
+const APP_VER='3.5.0';
 const S$=Studio,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
